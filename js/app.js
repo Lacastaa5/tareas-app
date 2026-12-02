@@ -6,36 +6,12 @@ import { iniciarAjustes } from './ajustes.js';
 import { iniciarAnadir } from './anadir.js';
 import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
 import { pintarPracticas } from './practicas.js';
-import { crear, esFecha, textoDia, textoNota, mayuscula } from './formato.js';
+import { pintarCorreo } from './correo.js';
+import { mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
 
 // --- Resúmenes y buzón (datos privados de tareas-datos) ---
-
-function crearResumen(item) {
-  const li = crear('li');
-  li.append(crear('div', 'titulo', String(item?.titulo ?? '')));
-  if (item?.detalle) li.append(crear('p', 'detalle', String(item.detalle)));
-  if (esFecha(item?.fecha)) li.append(crear('p', 'dia', textoDia(item.fecha)));
-  return li;
-}
-
-// resultado: el de Promise.allSettled sobre github.leer('resumen-correo').
-function pintarCorreo(resultado) {
-  const lista = document.getElementById('lista-correo');
-  const nota = document.getElementById('act-correo');
-  if (resultado.status !== 'fulfilled') {
-    lista.replaceChildren();
-    nota.textContent = 'Sin datos.';
-    pintarImportantes(null);
-    return;
-  }
-  const { datos, copia } = resultado.value;
-  const items = Array.isArray(datos?.items) ? datos.items : [];
-  pintarImportantes(items);
-  lista.replaceChildren(...items.map(crearResumen));
-  nota.textContent = textoNota(datos, copia, items.length ? '' : 'nada pendiente');
-}
 
 function textoEstado(resultados) {
   const fallo = resultados.find((r) => r.status === 'rejected');
@@ -59,7 +35,7 @@ async function sincronizar() {
   try {
     const resultados = await Promise.allSettled(['resumen-correo', 'practicas', 'tareas-claude'].map(github.leer));
     const [correo, practicas, buzon] = resultados;
-    pintarCorreo(correo);
+    pintarImportantes(pintarCorreo(correo));
     pintarPracticas(practicas);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
     if (buzon.status === 'fulfilled' && !buzon.value.copia) {

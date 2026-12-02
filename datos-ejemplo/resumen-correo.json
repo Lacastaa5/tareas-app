@@ -2,18 +2,30 @@
   "actualizado": "2026-12-02T08:07:00+01:00",
   "items": [
     {
-      "titulo": "Biblioteca: devolución de un libro",
-      "detalle": "Ejemplo ficticio. El préstamo de «Manual de ejemplo» vence en unos días.",
-      "fecha": "2026-12-07"
-    },
-    {
       "titulo": "Secretaría: plazo de matrícula del taller",
-      "detalle": "Ejemplo ficticio. Hay que enviar la inscripción al taller de herramientas.",
-      "fecha": "2026-12-10"
+      "remitente": "Secretaría de Ejemplo",
+      "detalle": "Ejemplo ficticio. Piden confirmar la inscripción al taller de herramientas.",
+      "fecha": "2026-12-10",
+      "borrador": {
+        "para": "secretaria@example.com",
+        "asunto": "Re: plazo de matrícula del taller",
+        "texto": "Hola:\n\nConfirmo mi inscripción al taller de herramientas.\n\nGracias y un saludo."
+      }
     },
     {
-      "titulo": "Boletín semanal",
-      "detalle": "Ejemplo ficticio. Informativo, no requiere respuesta."
+      "titulo": "Mensaje de LinkedIn de Persona Ejemplo",
+      "remitente": "LinkedIn",
+      "detalle": "Ejemplo ficticio. Pregunta si te interesa hablar sobre unas prácticas.",
+      "enlace": "https://example.com/mensaje",
+      "borrador": {
+        "texto": "Hola:\n\nGracias por escribirme. Me interesa saber más; ¿podemos hablar esta semana?\n\nUn saludo."
+      }
+    },
+    {
+      "titulo": "Biblioteca: devolución de un libro",
+      "remitente": "Biblioteca de Ejemplo",
+      "detalle": "Ejemplo ficticio. El préstamo de «Manual de ejemplo» vence en unos días. No requiere respuesta.",
+      "fecha": "2026-12-07"
     }
   ]
 }
