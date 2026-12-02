@@ -2,7 +2,7 @@
 // Al cambiar cualquier archivo de la lista, sube VERSION para que el móvil descargue lo nuevo.
 // Solo toca peticiones del propio sitio: las de api.github.com (datos privados) nunca se guardan aquí.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `tareas-${VERSION}`;
 const ARCHIVOS = [
   './',

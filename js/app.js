@@ -63,7 +63,8 @@ function iniciarTareas() {
     const dia = fecha.value || tareas.hoyISO();
     titulo.value = '';
     fecha.value = tareas.hoyISO();
-    await tareas.anadir(texto, dia);
+    const nueva = await tareas.anadir(texto, dia);
+    document.getElementById('aviso-anadida').textContent = nueva ? `Añadida para el ${textoDia(dia)}.` : '';
     await pintarHoy();
     titulo.focus();
   });
@@ -193,7 +194,7 @@ async function sincronizar() {
 
 function iniciarSincronizacion() {
   document.getElementById('actualizar').addEventListener('click', sincronizar);
-  // Al volver a la app (queda abierta en el móvil): fecha y "Hoy" al día y, cada 30 min, datos nuevos.
+  // Al volver a la app (queda abierta en el móvil): fecha y tareas de hoy al día y, cada 30 min, datos nuevos.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     mostrarFecha();
@@ -210,7 +211,13 @@ function mostrarFecha() {
   document.getElementById('fecha').textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+// Vistas que muestran datos de GitHub y llevan la barra "Actualizar".
+const CON_SYNC = ['inicio', 'correo', 'practicas'];
+
 function cambiarVista(nombre) {
+  document.getElementById('barra-sync').hidden = !CON_SYNC.includes(nombre);
+  document.getElementById('aviso-anadida').textContent = '';
+  window.scrollTo(0, 0);
   document.querySelectorAll('.vista').forEach((v) => {
     v.hidden = v.id !== `vista-${nombre}`;
   });

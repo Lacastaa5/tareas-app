@@ -20,6 +20,8 @@
 }
 
 * { box-sizing: border-box; }
+/* Que "display: flex" de una clase no anule el atributo hidden. */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -75,6 +77,8 @@ h2 { font-size: 1.1rem; margin: 1rem 0 0.5rem; }
 h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 .nota { color: var(--suave); font-size: 0.85rem; margin: 0 0 0.5rem; }
 .estado { margin: 0 0 0.75rem; }
+.barra-sync { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; }
+.barra-sync .nota { margin: 0; }
 .estado.aviso, .error { color: #cf222e; }
 .fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .secundario {
@@ -105,10 +109,12 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 }
 .menu button {
   flex: 1;
+  min-width: 0;
   padding: 0.9rem 0;
   border: 0;
   background: none;
   color: var(--suave);
   font: inherit;
+  font-size: 0.8rem;
 }
 .menu button[aria-current="page"] { color: var(--acento); font-weight: 600; }

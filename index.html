@@ -20,34 +20,42 @@
   </header>
 
   <main>
-    <section id="vista-hoy" class="vista">
+    <!-- Común a Inicio, Correo y Prácticas -->
+    <div id="barra-sync" class="barra-sync">
+      <p id="estado-sync" class="nota"></p>
+      <button id="actualizar" type="button" class="secundario">Actualizar</button>
+    </div>
+
+    <section id="vista-inicio" class="vista">
       <h2>Hoy</h2>
+      <ul id="lista-hoy" class="lista"></ul>
+      <p id="vacio-hoy" class="vacio">No hay tareas para hoy.</p>
+    </section>
+
+    <section id="vista-correo" class="vista" hidden>
+      <h2>Correo</h2>
+      <p id="act-correo" class="nota"></p>
+      <ul id="lista-correo" class="lista resumen"></ul>
+    </section>
+
+    <section id="vista-practicas" class="vista" hidden>
+      <div class="fila-titulo">
+        <h2>Prácticas</h2>
+        <label class="filtro"><input type="checkbox" id="solo-nuevas"> Solo nuevas</label>
+      </div>
+      <p class="nota">Ofertas de los últimos 14 días.</p>
+      <p id="act-practicas" class="nota"></p>
+      <ul id="lista-practicas" class="lista resumen"></ul>
+    </section>
+
+    <section id="vista-anadir" class="vista" hidden>
+      <h2>Añadir</h2>
       <form id="form-tarea" class="form-tarea" autocomplete="off">
         <input id="titulo-tarea" type="text" placeholder="Nueva tarea…" aria-label="Nueva tarea" maxlength="200" required>
         <input id="fecha-tarea" type="date" aria-label="Fecha">
         <button type="submit">Añadir</button>
       </form>
-      <ul id="lista-hoy" class="lista"></ul>
-      <p id="vacio-hoy" class="vacio">No hay tareas para hoy.</p>
-    </section>
-
-    <section id="vista-resumenes" class="vista" hidden>
-      <div class="fila-titulo">
-        <h2>Resúmenes</h2>
-        <button id="actualizar" type="button" class="secundario">Actualizar</button>
-      </div>
-      <p id="estado-sync" class="estado"></p>
-
-      <h3>Correo</h3>
-      <p id="act-correo" class="nota"></p>
-      <ul id="lista-correo" class="lista resumen"></ul>
-
-      <div class="fila-titulo">
-        <h3>Prácticas</h3>
-        <label class="filtro"><input type="checkbox" id="solo-nuevas"> Solo nuevas</label>
-      </div>
-      <p id="act-practicas" class="nota"></p>
-      <ul id="lista-practicas" class="lista resumen"></ul>
+      <p id="aviso-anadida" class="nota" role="status"></p>
     </section>
 
     <section id="vista-ajustes" class="vista" hidden>
@@ -66,8 +74,10 @@
   </main>
 
   <nav class="menu">
-    <button type="button" data-vista="hoy" aria-current="page">Hoy</button>
-    <button type="button" data-vista="resumenes">Resúmenes</button>
+    <button type="button" data-vista="inicio" aria-current="page">Inicio</button>
+    <button type="button" data-vista="correo">Correo</button>
+    <button type="button" data-vista="practicas">Prácticas</button>
+    <button type="button" data-vista="anadir">Añadir</button>
     <button type="button" data-vista="ajustes">Ajustes</button>
   </nav>
 </body>
