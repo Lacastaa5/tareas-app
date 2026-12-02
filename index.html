@@ -32,13 +32,33 @@
     </section>
 
     <section id="vista-resumenes" class="vista" hidden>
-      <h2>Resúmenes</h2>
-      <p class="vacio">Correo y prácticas aparecerán aquí (paso 6).</p>
+      <div class="fila-titulo">
+        <h2>Resúmenes</h2>
+        <button id="actualizar" type="button" class="secundario">Actualizar</button>
+      </div>
+      <p id="estado-sync" class="estado"></p>
+
+      <h3>Correo</h3>
+      <p id="act-correo" class="nota"></p>
+      <ul id="lista-correo" class="lista resumen"></ul>
+
+      <h3>Prácticas</h3>
+      <p id="act-practicas" class="nota"></p>
+      <ul id="lista-practicas" class="lista resumen"></ul>
     </section>
 
     <section id="vista-ajustes" class="vista" hidden>
       <h2>Ajustes</h2>
-      <p class="vacio">Token de GitHub y copias (paso 6).</p>
+      <h3>Token de GitHub</h3>
+      <p class="nota">Token fine-grained con acceso solo a <b>tareas-datos</b>, permiso <b>Contents: Read-only</b> y caducidad de 90 días. Se guarda solo en este dispositivo.</p>
+      <p id="estado-token" class="estado"></p>
+      <form id="form-token" class="form-tarea" autocomplete="off">
+        <input id="campo-token" type="password" placeholder="github_pat_…" aria-label="Token de GitHub"
+               autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button type="submit">Guardar</button>
+      </form>
+      <p id="error-token" class="error" hidden></p>
+      <button id="borrar-token" type="button" class="secundario">Borrar token y copias</button>
     </section>
   </main>
 

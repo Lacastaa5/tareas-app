@@ -70,6 +70,27 @@ h2 { font-size: 1.1rem; margin: 1rem 0 0.5rem; }
 .lista li.hecha .titulo { text-decoration: line-through; color: var(--suave); }
 .etiqueta { font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); }
 .etiqueta.atrasada { color: #cf222e; border-color: #cf222e; }
+h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
+.nota { color: var(--suave); font-size: 0.85rem; margin: 0 0 0.5rem; }
+.estado { margin: 0 0 0.75rem; }
+.estado.aviso, .error { color: #cf222e; }
+.fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.secundario {
+  font: inherit;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--texto);
+}
+.secundario:disabled { opacity: 0.6; }
+.form-tarea input[type="password"] { flex: 1; min-width: 0; }
+
+.lista.resumen li { display: block; }
+.resumen .titulo { font-weight: 600; }
+.resumen .detalle { margin: 0.25rem 0 0; }
+.resumen .dia { margin: 0.25rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
 .borrar { border: 0; background: none; color: var(--suave); font-size: 1.2rem; padding: 0.2rem 0.4rem; }
 
 .menu {
