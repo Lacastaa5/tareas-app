@@ -10,7 +10,12 @@ function Nuevo-Icono([int]$lado, [string]$archivo) {
   $bmp = New-Object System.Drawing.Bitmap $lado, $lado
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = 'AntiAlias'
-  $g.Clear([System.Drawing.Color]::FromArgb(31, 111, 235))   # #1f6feb
+  # Fondo violeta en degradado (los mismos tonos que --degradado en css/tema.css).
+  $zona = New-Object System.Drawing.Rectangle 0, 0, $lado, $lado
+  $arriba = [System.Drawing.Color]::FromArgb(154, 102, 255)   # #9a66ff
+  $abajo = [System.Drawing.Color]::FromArgb(90, 31, 200)      # #5a1fc8
+  $fondo = New-Object System.Drawing.Drawing2D.LinearGradientBrush $zona, $arriba, $abajo, ([single]90)
+  $g.FillRectangle($fondo, $zona)
 
   $grosor = [single]($lado * 0.09)
   $lapiz = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), $grosor
@@ -23,7 +28,7 @@ function Nuevo-Icono([int]$lado, [string]$archivo) {
   $g.DrawLines($lapiz, $p)
 
   $bmp.Save((Join-Path $destino $archivo), [System.Drawing.Imaging.ImageFormat]::Png)
-  $lapiz.Dispose(); $g.Dispose(); $bmp.Dispose()
+  $lapiz.Dispose(); $fondo.Dispose(); $g.Dispose(); $bmp.Dispose()
   Write-Host "Creado icons\$archivo"
 }
 

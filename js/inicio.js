@@ -13,6 +13,7 @@ let turno = 0; // solo pinta la última llamada, aunque haya varias a la vez
 function casilla(t) {
   const c = crear('input');
   c.type = 'checkbox';
+  c.className = 'casilla';
   c.checked = t.hecha;
   c.setAttribute('aria-label', 'Hecha');
   return c;
@@ -28,28 +29,29 @@ function etiquetas(t, hoy) {
   return lista;
 }
 
-// Fila de la lista del día. Tarea: casilla. Evento: sin casilla, con su hora (o "Evento").
+// Fila de la lista del día. Tarea: casilla. Evento: un punto en su lugar. Hora y etiquetas, debajo.
 function crearFila(t, hoy) {
-  const li = crear('li', t.hecha ? 'hecha' : '');
+  const li = crear('li', t.hecha ? 'tarjeta fila hecha' : 'tarjeta fila');
   li.dataset.id = t.id;
-  if (tareas.esEvento(t)) {
-    li.append(crear('span', 'hora', t.hora || 'Evento'));
-  } else {
-    li.append(casilla(t));
-    if (t.hora) li.append(crear('span', 'hora', t.hora));
-  }
-  li.append(crear('span', 'titulo', t.titulo), ...etiquetas(t, hoy), boton('borrar', '✕', 'Borrar'));
+  const evento = tareas.esEvento(t);
+  const pie = crear('div', 'tarjeta-pie');
+  if (t.hora) pie.append(crear('span', 'etiqueta hora', t.hora));
+  if (evento) pie.append(crear('span', 'etiqueta', 'Evento'));
+  pie.append(...etiquetas(t, hoy));
+  const cuerpo = crear('div', 'tarjeta-cuerpo');
+  cuerpo.append(crear('span', 'titulo', t.titulo), pie);
+  li.append(evento ? crear('span', 'punto') : casilla(t), cuerpo, boton('boton-icono borrar', '✕', 'Borrar'));
   return li;
 }
 
 // Nota de la pizarra.
 function crearNota(t, hoy) {
-  const li = crear('li', atrasada(t, hoy) ? 'urgente' : '');
+  const li = crear('li', atrasada(t, hoy) ? 'tarjeta apunte urgente' : 'tarjeta apunte');
   li.dataset.id = t.id;
-  const arriba = crear('div', 'nota-arriba');
-  arriba.append(casilla(t), boton('borrar', '✕', 'Borrar'));
+  const arriba = crear('div', 'tarjeta-arriba');
+  arriba.append(casilla(t), boton('boton-icono borrar', '✕', 'Borrar'));
   const cuando = t.fecha ? `${textoDia(t.fecha)}${t.hora ? ` · ${t.hora}` : ''}` : 'Sin día';
-  const pie = crear('div', 'nota-pie');
+  const pie = crear('div', 'tarjeta-pie');
   pie.append(crear('span', 'cuando', cuando), ...etiquetas(t, hoy));
   li.append(arriba, crear('span', 'titulo', t.titulo), pie);
   return li;
@@ -91,8 +93,8 @@ export async function pintarInicio() {
 export function pintarImportantes(items) {
   const lista = items || [];
   $('lista-importantes').replaceChildren(...lista.map((item) => {
-    const li = crear('li');
-    const b = boton('importante', '');
+    const li = crear('li', 'tarjeta fila hueca');
+    const b = boton('tarjeta-boton fila', '');
     b.append(crear('span', 'titulo', String(item?.titulo ?? '')));
     if (esFecha(item?.fecha)) b.append(crear('span', 'cuando', textoDia(item.fecha)));
     li.append(b);
@@ -110,7 +112,7 @@ function elegir(dia) {
 // irAlCorreo: se llama al tocar un correo importante.
 export function iniciarInicio(irAlCorreo) {
   $('lista-importantes').addEventListener('click', (e) => {
-    if (e.target.closest('.importante')) irAlCorreo();
+    if (e.target.closest('.tarjeta-boton')) irAlCorreo();
   });
   $('dias-semana').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-dia]');
@@ -125,6 +127,10 @@ export function iniciarInicio(irAlCorreo) {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     if (e.target.matches('input[type="checkbox"]')) {
+      // Primero la animación corta (si el móvil no pide reducir movimiento) y después se guarda.
+      e.target.disabled = true;
+      li.classList.add('marcando');
+      await Promise.allSettled(li.getAnimations().map((anim) => anim.finished));
       await tareas.alternar(li.dataset.id);
       await pintarInicio();
     } else if (e.target.closest('.borrar')) {

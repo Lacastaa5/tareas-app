@@ -18,7 +18,7 @@ function abrirBorrador(item) {
   const { texto, asunto, para } = item.borrador;
   const destino = DIRECCION.test(para) ? para : '';
 
-  const area = crear('textarea', 'borrador');
+  const area = crear('textarea', 'area-texto');
   area.value = String(texto);
   area.rows = 10;
   area.setAttribute('aria-label', 'Borrador de respuesta');
@@ -26,7 +26,7 @@ function abrirBorrador(item) {
   const aviso = crear('p', 'nota');
   aviso.setAttribute('role', 'status');
 
-  const copiar = boton('principal', 'Copiar');
+  const copiar = boton('boton principal', 'Copiar');
   copiar.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(area.value);
@@ -41,7 +41,7 @@ function abrirBorrador(item) {
   acciones.append(copiar);
 
   if (destino) {
-    const a = crear('a', 'secundario', 'Abrir en Gmail');
+    const a = crear('a', 'boton', 'Abrir en Gmail');
     // El enlace se rehace al tocarlo, con los cambios que se hayan hecho en el texto.
     const actualizar = () => { a.href = enlaceCorreo(destino, String(asunto || `Re: ${item.titulo ?? ''}`), area.value); };
     area.addEventListener('input', actualizar);
@@ -51,7 +51,7 @@ function abrirBorrador(item) {
 
   const url = enlaceSeguro(item.enlace);
   if (url) {
-    const a = crear('a', 'secundario', 'Abrir mensaje');
+    const a = crear('a', 'boton', 'Abrir mensaje');
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -70,13 +70,13 @@ function abrirBorrador(item) {
 }
 
 function crearCorreo(item) {
-  const li = crear('li');
+  const li = crear('li', 'tarjeta');
+  if (item.remitente) li.append(crear('p', 'origen', String(item.remitente)));
   li.append(crear('div', 'titulo', String(item.titulo ?? '')));
-  if (item.remitente) li.append(crear('p', 'dia', String(item.remitente)));
   if (item.detalle) li.append(crear('p', 'detalle', String(item.detalle)));
   if (esFecha(item.fecha)) li.append(crear('p', 'dia', textoDia(item.fecha)));
   if (typeof item.borrador?.texto === 'string' && item.borrador.texto.trim()) {
-    const b = boton('secundario ver-borrador', 'Ver borrador');
+    const b = boton('boton suave ver-borrador', 'Ver borrador');
     b.addEventListener('click', () => abrirBorrador(item));
     li.append(b);
   }

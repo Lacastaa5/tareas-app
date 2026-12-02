@@ -2,13 +2,16 @@
 // Al cambiar cualquier archivo de la lista, sube VERSION para que el móvil descargue lo nuevo.
 // Solo toca peticiones del propio sitio: las de api.github.com (datos privados) nunca se guardan aquí.
 
-const VERSION = 'v8';
+const VERSION = 'v11';
 const CACHE = `tareas-${VERSION}`;
 const ARCHIVOS = [
   './',
   './index.html',
+  './muestra.html',
   './manifest.webmanifest',
-  './css/estilos.css',
+  './css/tema.css',
+  './css/piezas.css',
+  './css/pantallas.css',
   './js/app.js',
   './js/db.js',
   './js/tareas.js',

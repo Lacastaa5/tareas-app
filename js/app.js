@@ -7,7 +7,7 @@ import { iniciarAnadir } from './anadir.js';
 import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
 import { pintarPracticas } from './practicas.js';
 import { pintarCorreo } from './correo.js';
-import { mayuscula } from './formato.js';
+import { crear, boton, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
 
@@ -69,11 +69,24 @@ function mostrarFecha() {
   document.getElementById('fecha').textContent = mayuscula(texto);
 }
 
-// Vistas que muestran datos de GitHub y llevan la barra "Actualizar".
-const CON_SYNC = ['inicio', 'correo', 'practicas'];
+// Pestañas del menú, en orden. Cada una muestra la sección "vista-<vista>" de index.html.
+// sincroniza: muestra datos de GitHub y lleva la barra "Actualizar".
+// icono: trazado SVG relleno, en una caja de 24x24.
+const PESTANAS = [
+  { vista: 'inicio', nombre: 'Inicio', sincroniza: true,
+    icono: 'M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5z' },
+  { vista: 'correo', nombre: 'Correo', sincroniza: true,
+    icono: 'M4 5h16a2 2 0 0 1 2 2v.3l-10 6.2L2 7.3V7a2 2 0 0 1 2-2zM22 9.65V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.65l10 6.2z' },
+  { vista: 'practicas', nombre: 'Prácticas', sincroniza: true,
+    icono: 'M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zM9 7h6V5H9z' },
+  { vista: 'anadir', nombre: 'Añadir',
+    icono: 'M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z' },
+  { vista: 'ajustes', nombre: 'Ajustes',
+    icono: 'M3 6h9v2H3zM18 6h3v2h-3zM15 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM3 16h3v2H3zM12 16h9v2h-9zM9 14a3 3 0 1 1 0 6 3 3 0 0 1 0-6z' },
+];
 
 function cambiarVista(nombre) {
-  document.getElementById('barra-sync').hidden = !CON_SYNC.includes(nombre);
+  document.getElementById('barra-sync').hidden = !PESTANAS.find((p) => p.vista === nombre)?.sincroniza;
   document.getElementById('aviso-anadida').textContent = '';
   window.scrollTo(0, 0);
   document.querySelectorAll('.vista').forEach((v) => {
@@ -85,11 +98,32 @@ function cambiarVista(nombre) {
   });
 }
 
+function crearIcono(trazado) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const linea = document.createElementNS(NS, 'path');
+  linea.setAttribute('d', trazado);
+  svg.append(linea);
+  const caja = crear('span', 'icono');
+  caja.append(svg);
+  return caja;
+}
+
 function iniciarMenu() {
-  document.querySelector('.menu').addEventListener('click', (e) => {
-    const boton = e.target.closest('button[data-vista]');
-    if (boton) cambiarVista(boton.dataset.vista);
+  const menu = document.querySelector('.menu');
+  menu.replaceChildren(...PESTANAS.map((p) => {
+    const b = boton('', '');
+    b.append(crearIcono(p.icono), crear('span', 'nombre', p.nombre));
+    b.dataset.vista = p.vista;
+    return b;
+  }));
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-vista]');
+    if (b) cambiarVista(b.dataset.vista);
   });
+  cambiarVista(PESTANAS[0].vista);
 }
 
 function registrarServiceWorker() {

@@ -1,0 +1,21 @@
+/* Solo la colocación de cada pantalla: sin colores ni tamaños propios. */
+
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+main { flex: 1; padding: 0 var(--esp-4) var(--hueco-menu); }
+
+/* Barra "Actualizar" (Inicio, Correo y Prácticas) */
+.barra-sync { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin-top: var(--esp-2); }
+.barra-sync .nota { margin: 0; }
+
+/* Inicio */
+.bloque-semana { margin-top: var(--esp-5); padding-left: var(--esp-2); padding-right: var(--esp-2); }
+.bloque-semana .fila-titulo { padding: 0 var(--esp-2); }
+
+/* Correo */
+.ver-borrador { margin-top: var(--esp-3); }
+
+/* Añadir: cada control en su fila */
+.form-anadir > * { flex: 1 1 100%; }
+
+/* Ajustes */
+.estado { margin: 0 0 var(--esp-3); }

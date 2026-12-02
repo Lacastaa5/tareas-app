@@ -1,0 +1,375 @@
+/* Piezas reutilizables. Solo usan variables de tema.css. */
+
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Que "display: flex" de una clase no anule el atributo hidden. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: var(--letra);
+  line-height: var(--interlinea);
+  background: var(--fondo);
+  color: var(--texto);
+}
+button, a.boton { cursor: pointer; }
+button:focus-visible, a:focus-visible, .casilla:focus-visible { outline: var(--grosor-foco) solid var(--acento); outline-offset: var(--grosor-foco); }
+
+/* --- Textos y títulos --- */
+.cabecera {
+  padding: var(--esp-4) var(--esp-4) var(--esp-1);
+  padding-top: max(var(--esp-4), env(safe-area-inset-top));
+}
+.cabecera h1 { margin: 0; font-size: var(--tam-xl); font-weight: var(--peso-fuerte); }
+.fecha { margin: 0; color: var(--suave); }
+h2 { font-size: var(--tam-l); font-weight: var(--peso-fuerte); margin: var(--esp-5) 0 var(--esp-3); }
+h3 { font-size: var(--tam-m); font-weight: var(--peso-fuerte); margin: var(--esp-4) 0 var(--esp-2); }
+.fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: var(--alto-fila-titulo); }
+.fila-titulo h2 { margin-top: var(--esp-4); }
+.nota { color: var(--suave); font-size: var(--tam-s); margin: 0 0 var(--esp-2); }
+.vacio {
+  color: var(--suave);
+  text-align: center;
+  padding: var(--relleno-tarjeta);
+  border-radius: var(--radio-tarjeta);
+  background: var(--gris);
+}
+.texto-largo { white-space: pre-line; }
+
+/* --- Aviso (algo va mal) --- */
+.aviso { color: var(--peligro); }
+
+/* --- Botones (píldoras) --- */
+.boton {
+  font: inherit;
+  font-size: var(--tam-s);
+  padding: var(--relleno-boton);
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
+  color: var(--texto);
+  transition: transform var(--duracion) var(--curva);
+}
+.boton:active { transform: scale(var(--escala-pulsar)); }
+.boton:disabled { opacity: var(--opacidad-apagado); }
+a.boton { display: inline-block; text-decoration: none; padding: var(--relleno-boton-grande); }
+.boton.suave { border-color: transparent; background: var(--acento-medio); color: var(--texto); font-weight: var(--peso-medio); }
+.boton.enlace { border-color: transparent; background: none; color: var(--acento); font-weight: var(--peso-medio); padding-right: 0; }
+.boton.principal {
+  display: inline-block;
+  padding: var(--relleno-boton-grande);
+  border-color: transparent;
+  background: var(--degradado) border-box;
+  color: var(--sobre-acento);
+  font-size: var(--tam-m);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+}
+.boton.redondo {
+  display: grid;
+  place-items: center;
+  width: var(--tam-boton-redondo);
+  height: var(--tam-boton-redondo);
+  padding: 0;
+  font-size: var(--tam-xl);
+  line-height: 1;
+}
+.boton-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tam-circulo);
+  height: var(--tam-circulo);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
+  color: var(--suave);
+  font-size: var(--tam-s);
+}
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); margin: var(--esp-3) 0; }
+
+/* --- Etiqueta (píldora pastel) --- */
+.etiqueta {
+  display: inline-block;
+  font-size: var(--tam-xs);
+  font-weight: var(--peso-normal);
+  padding: var(--relleno-etiqueta);
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
+  color: var(--suave);
+}
+.etiqueta.propia { color: var(--texto); }
+.etiqueta.hora { color: var(--acento); font-weight: var(--peso-medio); font-variant-numeric: tabular-nums; }
+.etiqueta.atrasada { background: var(--peligro-suave); color: var(--peligro); }
+.etiqueta.nueva { background: var(--info-suave); color: var(--info); margin-left: var(--esp-2); vertical-align: middle; }
+
+/* --- Lista y mosaico --- */
+.lista, .mosaico { list-style: none; margin: 0; padding: 0; }
+.lista > .tarjeta { margin-bottom: var(--esp-3); }
+.mosaico { columns: 2; column-gap: var(--esp-3); }
+.mosaico > .tarjeta { break-inside: avoid; margin-bottom: var(--esp-3); }
+
+/* --- Tarjeta --- */
+.tarjeta {
+  display: block;
+  padding: var(--relleno-tarjeta);
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+.tarjeta h2 { margin: 0; }
+.tarjeta.hueca { padding: 0; }
+.tarjeta .titulo { overflow-wrap: anywhere; }
+.tarjeta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); }
+.tarjeta-pie:empty { display: none; }
+
+/* Fila: casilla (o punto de evento), cuerpo y botón. Relleno lavanda; gris si está hecha. */
+.tarjeta.fila { display: flex; align-items: center; gap: var(--esp-3); }
+.lista > .tarjeta.fila:not(.hueca) { border-color: transparent; background: var(--acento-suave); box-shadow: none; }
+.lista > .tarjeta.fila.hecha { background: var(--gris); }
+.tarjeta-cuerpo { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); min-width: 0; }
+.tarjeta.fila .titulo { font-weight: var(--peso-medio); }
+.tarjeta.hecha .titulo { text-decoration: line-through; color: var(--suave); font-weight: var(--peso-normal); }
+
+/* Casilla redonda */
+.casilla {
+  flex: none;
+  appearance: none;
+  width: var(--tam-casilla);
+  height: var(--tam-casilla);
+  margin: 0;
+  border: var(--grosor-foco) solid var(--acento);
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
+  cursor: pointer;
+}
+.casilla:checked { border-color: transparent; background: var(--marca) center / 70% no-repeat, var(--degradado) border-box; }
+.punto { flex: none; width: var(--tam-casilla); height: var(--tam-casilla); display: grid; place-items: center; }
+.punto::before { content: ""; width: var(--tam-punto); height: var(--tam-punto); border-radius: var(--radio-pildora); background: var(--acento); }
+
+/* Tarjeta que se toca entera: un botón dentro de una tarjeta "hueca". */
+.tarjeta-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+  width: 100%;
+  padding: var(--relleno-tarjeta);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+.tarjeta-boton.fila {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+.tarjeta-boton .mas {
+  align-self: flex-end;
+  margin-top: var(--esp-1);
+  padding: var(--relleno-etiqueta);
+  border-radius: var(--radio-pildora);
+  background: var(--acento-medio);
+  font-size: var(--tam-s);
+  font-weight: var(--peso-medio);
+}
+.cuando { flex: none; font-size: var(--tam-xs); color: var(--suave); }
+
+/* Tarjetas de resumen (correo y prácticas): origen, título grande, detalle y fecha. */
+.resumen .origen { margin: 0 0 var(--esp-1); font-size: var(--tam-s); font-weight: var(--peso-medio); color: var(--acento); }
+.resumen .titulo { font-size: var(--tam-l); font-weight: var(--peso-medio); line-height: var(--interlinea-titulo); }
+.resumen .detalle { margin: var(--esp-1) 0 0; color: var(--suave); }
+.resumen .dia { margin: var(--esp-2) 0 0; color: var(--suave); font-size: var(--tam-xs); }
+
+/* Apunte: tarjeta del mosaico; alterna lavanda y gris, rosa si va atrasado. */
+.tarjeta.apunte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-3);
+  border-color: transparent;
+  background: var(--acento-suave);
+  box-shadow: none;
+}
+.tarjeta.apunte:nth-child(even) { background: var(--gris); }
+.tarjeta.apunte.urgente { background: var(--peligro-suave); }
+.tarjeta.apunte.urgente .etiqueta.atrasada { background: var(--tarjeta); }
+.tarjeta.apunte .titulo { font-weight: var(--peso-medio); }
+.tarjeta-arriba { display: flex; align-items: center; justify-content: space-between; }
+
+/* --- Formulario --- */
+.formulario { display: flex; flex-wrap: wrap; gap: var(--esp-3); margin-bottom: var(--esp-4); }
+.formulario input:not([type="radio"]), .formulario select, .area-texto {
+  font: inherit;
+  padding: var(--relleno-campo);
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  color: var(--texto);
+}
+.formulario input:focus, .formulario select:focus, .area-texto:focus { outline: var(--grosor-foco) solid var(--acento); outline-offset: calc(-1 * var(--grosor)); }
+.formulario input[type="text"] { flex: 1 1 100%; }
+.formulario input[type="password"] { flex: 1; min-width: 0; }
+.formulario .campo {
+  flex: 1 1 40%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+  font-size: var(--tam-s);
+  color: var(--suave);
+}
+.formulario .campo.ancho { flex-basis: 100%; }
+.formulario .campo input, .formulario .campo select { width: 100%; min-width: 0; font-size: var(--tam-m); }
+.formulario .nota { margin: 0; }
+.area-texto { width: 100%; resize: vertical; }
+
+/* Selector de una opción entre varias (radios en forma de píldoras). */
+.selector { display: flex; gap: var(--esp-2); }
+.selector label, .filtro {
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
+  color: var(--suave);
+}
+.selector label { flex: 1; text-align: center; padding: var(--relleno-boton); }
+.selector input, .filtro input { position: absolute; opacity: 0; pointer-events: none; }
+.selector label:has(input:checked), .filtro:has(input:checked) { border-color: var(--acento); color: var(--acento); font-weight: var(--peso-medio); }
+.selector label:has(input:focus-visible), .filtro:has(input:focus-visible) { outline: var(--grosor-foco) solid var(--acento); }
+
+/* Píldora que se activa y desactiva para filtrar una lista. */
+.filtro { display: inline-block; padding: var(--relleno-boton); font-size: var(--tam-s); margin-top: var(--esp-4); cursor: pointer; }
+
+/* --- Barra de la semana: días en círculo --- */
+.semana { display: flex; align-items: center; gap: var(--esp-1); }
+.dias { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); }
+.flecha {
+  flex: none;
+  align-self: stretch;
+  width: var(--ancho-flecha);
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font-size: var(--tam-xl);
+  padding: 0;
+}
+.dia-semana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-1) 0 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+}
+.dia-semana .letra { font-size: var(--tam-s); color: var(--suave); }
+.dia-semana .numero {
+  display: grid;
+  place-items: center;
+  width: var(--tam-dia);
+  height: var(--tam-dia);
+  border: var(--grosor) solid transparent;
+  border-radius: var(--radio-pildora);
+  background: var(--gris);
+  font-size: var(--tam-s);
+  transition: transform var(--duracion) var(--curva);
+}
+.dia-semana:active .numero { transform: scale(var(--escala-pulsar)); }
+.dia-semana .cuantas { height: var(--alto-cuenta); margin-top: calc(-1 * var(--esp-1)); font-size: var(--tam-xs); line-height: var(--alto-cuenta); color: var(--acento); font-weight: var(--peso-fuerte); }
+.dia-semana.es-hoy .letra { color: var(--acento); font-weight: var(--peso-fuerte); }
+.dia-semana.es-hoy .numero { border-color: var(--acento); }
+.dia-semana[aria-pressed="true"] .numero { border-color: transparent; background: var(--degradado) border-box; color: var(--sobre-acento); font-weight: var(--peso-medio); }
+
+/* --- Panel de detalle (a pantalla completa) --- */
+.dialogo {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: var(--esp-4);
+  padding-top: max(var(--esp-4), env(safe-area-inset-top));
+  border: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.dialogo h2.titulo { font-size: var(--tam-xl); line-height: var(--interlinea-titulo); }
+.ficha { margin: var(--esp-4) 0; padding: var(--relleno-tarjeta); border-radius: var(--radio-tarjeta); background: var(--gris); }
+.ficha dt { font-size: var(--tam-xs); color: var(--suave); }
+.ficha dd { margin: 0 0 var(--esp-3); }
+.ficha dd:last-child { margin-bottom: 0; }
+
+/* --- Menú de pestañas: iconos en círculo; la activa, píldora con nombre --- */
+.menu {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-2);
+  padding-bottom: max(var(--esp-3), env(safe-area-inset-bottom));
+  background: var(--tarjeta);
+  border-top: var(--grosor) solid var(--borde);
+  box-shadow: var(--sombra-menu);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-width: var(--tam-pestana);
+  height: var(--tam-pestana);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--gris);
+  color: var(--suave);
+  font: inherit;
+  font-size: var(--tam-s);
+  transition: transform var(--duracion) var(--curva);
+}
+.menu button:active { transform: scale(var(--escala-pulsar)); }
+.menu .icono { display: grid; place-items: center; border-radius: var(--radio-pildora); }
+.menu svg { width: var(--tam-icono-menu); height: var(--tam-icono-menu); fill: currentColor; fill-rule: evenodd; }
+.menu button:not([aria-current="page"]) .nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.menu button[aria-current="page"] {
+  padding: 0 var(--esp-4) 0 var(--esp-1);
+  background: var(--degradado);
+  color: var(--sobre-acento);
+  font-weight: var(--peso-medio);
+  animation: crecer var(--duracion) var(--curva);
+}
+.menu button[aria-current="page"] .icono {
+  width: var(--tam-pestana-icono);
+  height: var(--tam-pestana-icono);
+  background: var(--tarjeta);
+  color: var(--acento);
+}
+
+/* --- Animaciones cortas --- */
+/* La pestaña que se muestra y el panel de detalle entran subiendo un poco. */
+.vista:not([hidden]), .dialogo[open] { animation: entrar var(--duracion) var(--curva); }
+/* Al marcar una tarea (la clase la pone js/inicio.js). */
+.tarjeta.marcando { animation: marcar var(--duracion) var(--curva); }
+.tarjeta.apunte.marcando { animation: salir var(--duracion) var(--curva) forwards; }
+@keyframes entrar { from { opacity: 0; transform: translateY(var(--esp-3)); } }
+@keyframes crecer { from { transform: scale(var(--escala-pulsar)); } }
+@keyframes marcar { 50% { transform: scale(var(--escala-pulsar)); } }
+@keyframes salir { to { opacity: 0; transform: scale(var(--escala-pulsar)); } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

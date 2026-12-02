@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'">
+  <title>Muestra de piezas</title>
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/piezas.css">
+  <link rel="stylesheet" href="css/pantallas.css">
+</head>
+<body>
+  <!-- Todas las piezas juntas, con datos inventados. Sin estilos ni código propios. -->
+  <header class="cabecera">
+    <h1>Muestra de piezas</h1>
+    <p class="fecha">Cabecera: título y fecha</p>
+  </header>
+
+  <main>
+    <h2>Textos</h2>
+    <h3>Subtítulo (h3)</h3>
+    <p class="nota">Nota: texto secundario.</p>
+    <p class="aviso">Aviso: algo ha ido mal.</p>
+    <p class="texto-largo">Texto largo:
+respeta los saltos de línea.</p>
+    <p class="vacio">Vacío: no hay nada que enseñar.</p>
+
+    <div class="fila-titulo">
+      <h2>Fila de título</h2>
+      <button type="button" class="boton enlace">Enlace</button>
+    </div>
+
+    <h2>Botones</h2>
+    <div class="acciones">
+      <button type="button" class="boton principal">Principal</button>
+      <button type="button" class="boton suave">Suave</button>
+      <button type="button" class="boton">Normal</button>
+      <button type="button" class="boton" disabled>Apagado</button>
+      <button type="button" class="boton redondo" aria-label="Volver">‹</button>
+      <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+      <a class="boton" href="#">Enlace-botón</a>
+    </div>
+
+    <h2>Etiquetas</h2>
+    <div class="tarjeta">
+      <span class="etiqueta">Normal</span>
+      <span class="etiqueta propia">Propia</span>
+      <span class="etiqueta hora">10:30</span>
+      <span class="etiqueta atrasada">Atrasada</span>
+      <span class="etiqueta nueva">Nueva</span>
+    </div>
+
+    <h2>Lista de filas</h2>
+    <ul class="lista">
+      <li class="tarjeta fila">
+        <input type="checkbox" class="casilla" aria-label="Hecha">
+        <div class="tarjeta-cuerpo">
+          <span class="titulo">Tarea pendiente</span>
+          <div class="tarjeta-pie"><span class="etiqueta hora">09:00</span><span class="etiqueta propia">Entrega</span></div>
+        </div>
+        <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+      </li>
+      <li class="tarjeta fila">
+        <span class="punto"></span>
+        <div class="tarjeta-cuerpo">
+          <span class="titulo">Evento</span>
+          <div class="tarjeta-pie"><span class="etiqueta hora">12:00</span><span class="etiqueta">Evento</span></div>
+        </div>
+        <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+      </li>
+      <li class="tarjeta fila hecha">
+        <input type="checkbox" class="casilla" aria-label="Hecha" checked>
+        <div class="tarjeta-cuerpo"><span class="titulo">Tarea hecha</span></div>
+        <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+      </li>
+    </ul>
+
+    <h2>Tarjetas que se tocan</h2>
+    <ul class="lista">
+      <li class="tarjeta fila hueca">
+        <button type="button" class="tarjeta-boton fila">
+          <span class="titulo">En una línea</span>
+          <span class="cuando">lun, 7 dic</span>
+        </button>
+      </li>
+    </ul>
+    <ul class="lista resumen">
+      <li class="tarjeta hueca">
+        <button type="button" class="tarjeta-boton">
+          <span class="titulo">Tarjeta de resumen <span class="etiqueta nueva">Nueva</span></span>
+          <span class="detalle">Detalle en una o dos líneas.</span>
+          <span class="dia">mar, 15 dic</span>
+          <span class="mas">Ver más ›</span>
+        </button>
+      </li>
+      <li class="tarjeta">
+        <p class="origen">Remitente</p>
+        <div class="titulo">Resumen con botón</div>
+        <p class="detalle">Detalle del mensaje.</p>
+        <p class="dia">jue, 10 dic</p>
+        <button type="button" class="boton suave ver-borrador">Ver borrador</button>
+      </li>
+    </ul>
+
+    <h2>Mosaico de apuntes</h2>
+    <ul class="mosaico">
+      <li class="tarjeta apunte urgente">
+        <div class="tarjeta-arriba">
+          <input type="checkbox" class="casilla" aria-label="Hecha">
+          <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+        </div>
+        <span class="titulo">Apunte atrasado</span>
+        <div class="tarjeta-pie"><span class="cuando">mar, 1 dic</span><span class="etiqueta atrasada">Atrasada</span></div>
+      </li>
+      <li class="tarjeta apunte">
+        <div class="tarjeta-arriba">
+          <input type="checkbox" class="casilla" aria-label="Hecha">
+          <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+        </div>
+        <span class="titulo">Apunte con un título bastante más largo</span>
+        <div class="tarjeta-pie"><span class="cuando">Sin día</span></div>
+      </li>
+      <li class="tarjeta apunte">
+        <div class="tarjeta-arriba">
+          <input type="checkbox" class="casilla" aria-label="Hecha">
+          <button type="button" class="boton-icono" aria-label="Borrar">✕</button>
+        </div>
+        <span class="titulo">Otro apunte</span>
+        <div class="tarjeta-pie"><span class="cuando">vie, 4 dic</span></div>
+      </li>
+    </ul>
+
+    <h2>Semana</h2>
+    <div class="tarjeta bloque-semana">
+      <div class="semana">
+        <button type="button" class="flecha" aria-label="Semana anterior">‹</button>
+        <div class="dias">
+          <button type="button" class="dia-semana"><span class="letra">L</span><span class="numero">30</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="letra">M</span><span class="numero">1</span><span class="cuantas">1</span></button>
+          <button type="button" class="dia-semana es-hoy"><span class="letra">X</span><span class="numero">2</span><span class="cuantas">3</span></button>
+          <button type="button" class="dia-semana" aria-pressed="true"><span class="letra">J</span><span class="numero">3</span><span class="cuantas">1</span></button>
+          <button type="button" class="dia-semana"><span class="letra">V</span><span class="numero">4</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="letra">S</span><span class="numero">5</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="letra">D</span><span class="numero">6</span><span class="cuantas"></span></button>
+        </div>
+        <button type="button" class="flecha" aria-label="Semana siguiente">›</button>
+      </div>
+    </div>
+
+    <h2>Formulario</h2>
+    <form class="formulario form-anadir" autocomplete="off">
+      <div class="selector" role="radiogroup" aria-label="Tipo">
+        <label><input type="radio" name="tipo" checked> Tarea</label>
+        <label><input type="radio" name="tipo"> Evento</label>
+      </div>
+      <input type="text" placeholder="Campo de texto" aria-label="Texto">
+      <label class="campo">Día <input type="date"></label>
+      <label class="campo">Hora <input type="time"></label>
+      <label class="campo ancho">Lista <select><option>Sin etiqueta</option></select></label>
+      <p class="nota">Nota de ayuda dentro del formulario.</p>
+      <button type="button" class="boton principal">Enviar</button>
+    </form>
+    <label class="filtro"><input type="checkbox"> Filtro</label>
+
+    <h2>Panel de detalle</h2>
+    <button type="button" class="boton" popovertarget="panel">Abrir el panel</button>
+    <dialog id="panel" class="dialogo" popover>
+      <button type="button" class="boton redondo" popovertarget="panel" popovertargetaction="hide" aria-label="Volver">‹</button>
+      <h2 class="titulo">Título del panel</h2>
+      <p class="nota">Para: persona@example.com</p>
+      <textarea class="area-texto" rows="4" aria-label="Área de texto">Área de texto.</textarea>
+      <dl class="ficha">
+        <dt>Campo</dt><dd>Valor de la ficha</dd>
+        <dt>Otro campo</dt><dd>Otro valor</dd>
+      </dl>
+    </dialog>
+  </main>
+
+  <nav class="menu" aria-label="Menú de ejemplo">
+    <button type="button" aria-current="page">
+      <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5z"/></svg></span>
+      <span class="nombre">Inicio</span>
+    </button>
+    <button type="button">
+      <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v.3l-10 6.2L2 7.3V7a2 2 0 0 1 2-2zM22 9.65V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.65l10 6.2z"/></svg></span>
+      <span class="nombre">Correo</span>
+    </button>
+    <button type="button">
+      <span class="icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z"/></svg></span>
+      <span class="nombre">Añadir</span>
+    </button>
+  </nav>
+</body>
+</html>

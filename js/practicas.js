@@ -31,7 +31,7 @@ function abrir(item) {
 
   const url = enlaceSeguro(item.enlace);
   if (url) {
-    const a = crear('a', 'principal', 'Abrir la oferta');
+    const a = crear('a', 'boton principal', 'Abrir la oferta');
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -44,8 +44,8 @@ function abrir(item) {
 }
 
 function crearOferta(item) {
-  const li = crear('li');
-  const b = boton('tarjeta', '');
+  const li = crear('li', 'tarjeta hueca');
+  const b = boton('tarjeta-boton', '');
   b.append(tituloCon('span', item));
   if (item?.detalle) b.append(crear('span', 'detalle', String(item.detalle)));
   if (esFecha(item?.fecha)) b.append(crear('span', 'dia', textoDia(item.fecha)));

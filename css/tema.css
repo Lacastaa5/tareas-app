@@ -1,0 +1,100 @@
+/* Tema: SOLO variables. Todo el estilo de la app sale de aquí. */
+:root {
+  /* Colores: blanco limpio y un único acento violeta */
+  --fondo: #ffffff;
+  --tarjeta: #ffffff;
+  --gris: #f4f4f6;
+  --texto: #17161c;
+  --suave: #6f6c7a;
+  --borde: #e8e6ee;
+  --acento: #6a35d9;
+  --acento-suave: #f3eeff;
+  --acento-medio: #e4d8fc;
+  --sobre-acento: #ffffff;
+  --degradado: linear-gradient(180deg, #9a66ff 0%, #5a1fc8 100%);
+  --peligro: #b4233a;
+  --peligro-suave: #fde4e7;
+  --info: #0b6e80;
+  --info-suave: #e1f6f8;
+
+  /* Letra del sistema, pocos tamaños */
+  --letra: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-normal: 400;
+  --peso-medio: 600;
+  --peso-fuerte: 700;
+  --tam-xs: 0.75rem;
+  --tam-s: 0.85rem;
+  --tam-m: 1rem;
+  --tam-l: 1.2rem;
+  --tam-xl: 1.5rem;
+  --interlinea: 1.4;
+  --interlinea-titulo: 1.3;
+
+  /* Espacios */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1.25rem;
+  --esp-5: 1.75rem;
+  --hueco-menu: 6.5rem;
+
+  /* Rellenos */
+  --relleno-boton: 0.55rem 1rem;
+  --relleno-boton-grande: 0.8rem 1.4rem;
+  --relleno-campo: 0.8rem 1rem;
+  --relleno-etiqueta: 0.2rem 0.65rem;
+  --relleno-tarjeta: 1rem;
+
+  /* Medidas */
+  --tam-casilla: 1.5rem;
+  --tam-circulo: 2.25rem;
+  --tam-dia: 2rem;
+  --tam-boton-redondo: 2.75rem;
+  --tam-pestana: 3rem;
+  --tam-pestana-icono: 2.5rem;
+  --tam-icono-menu: 1.35rem;
+  --tam-punto: 0.6rem;
+  --ancho-flecha: 1.25rem;
+  --alto-cuenta: 1rem;
+  --alto-fila-titulo: 2.5rem;
+
+  /* Bordes, radios y sombras */
+  --grosor: 1px;
+  --grosor-foco: 2px;
+  --radio: 14px;
+  --radio-tarjeta: 22px;
+  --radio-pildora: 999px;
+  --sombra: 0 4px 18px rgb(45 22 95 / 0.06);
+  --sombra-menu: 0 -6px 24px rgb(45 22 95 / 0.07);
+
+  /* Animaciones */
+  --duracion: 220ms;
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --opacidad-apagado: 0.6;
+  --escala-pulsar: 0.94;
+
+  /* Marca de la casilla (dibujo blanco) */
+  --marca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #121116;
+    --tarjeta: #1b1a21;
+    --gris: #25232d;
+    --texto: #f1eff6;
+    --suave: #a5a1b2;
+    --borde: #302d3a;
+    --acento: #b99fff;
+    --acento-suave: #282040;
+    --acento-medio: #3b2d61;
+    --degradado: linear-gradient(180deg, #8a57f5 0%, #561ec0 100%);
+    --peligro: #ff9dab;
+    --peligro-suave: #3d1e27;
+    --info: #7fdae7;
+    --info-suave: #153238;
+    --sombra: 0 4px 18px rgb(0 0 0 / 0.3);
+    --sombra-menu: 0 -6px 24px rgb(0 0 0 / 0.35);
+  }
+}
