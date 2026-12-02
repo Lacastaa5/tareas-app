@@ -27,9 +27,26 @@
     </div>
 
     <section id="vista-inicio" class="vista">
-      <h2>Hoy</h2>
+      <h2>Correos importantes</h2>
+      <ul id="lista-importantes" class="lista importantes"></ul>
+      <p id="vacio-importantes" class="vacio" hidden></p>
+
+      <div class="fila-titulo">
+        <h2>Semana</h2>
+        <button id="volver-hoy" type="button" class="secundario" hidden>Volver a hoy</button>
+      </div>
+      <div class="semana">
+        <button id="semana-antes" type="button" class="flecha" aria-label="Semana anterior">‹</button>
+        <div id="dias-semana" class="dias"></div>
+        <button id="semana-despues" type="button" class="flecha" aria-label="Semana siguiente">›</button>
+      </div>
+      <h3 id="titulo-dia">Hoy</h3>
       <ul id="lista-hoy" class="lista"></ul>
-      <p id="vacio-hoy" class="vacio">No hay tareas para hoy.</p>
+      <p id="vacio-hoy" class="vacio" hidden>Nada apuntado este día.</p>
+
+      <h2>Pizarra</h2>
+      <ul id="pizarra" class="pizarra"></ul>
+      <p id="vacio-pizarra" class="vacio" hidden>No queda nada pendiente.</p>
     </section>
 
     <section id="vista-correo" class="vista" hidden>

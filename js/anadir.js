@@ -34,7 +34,7 @@ export function iniciarAnadir(alAnadir) {
     titulo.placeholder = evento ? 'Nuevo evento…' : 'Nueva tarea…';
     ayuda.textContent = evento
       ? 'Los eventos necesitan día. No tienen casilla: se ven el día que tocan.'
-      : 'Si borras el día, la tarea queda pendiente hasta que la marques.';
+      : 'Si borras el día, la tarea queda en la pizarra hasta que la marques.';
   }
 
   function mostrarOtra(ver) {

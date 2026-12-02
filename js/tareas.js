@@ -93,16 +93,46 @@ export async function importarBuzon(datos) {
   return nuevas;
 }
 
-// Lo de hoy: eventos de hoy; tareas de hoy, atrasadas o sin día sin hacer, y las terminadas hoy.
 // Orden: pendientes primero, luego por día (sin día al final), hora y creación.
-export async function deHoy() {
+const ordenar = (lista) => lista.sort((a, b) =>
+  Number(a.hecha) - Number(b.hecha)
+  || (a.fecha || '9999').localeCompare(b.fecha || '9999')
+  || (a.hora || '99:99').localeCompare(b.hora || '99:99')
+  || a.creada.localeCompare(b.creada));
+
+// Lo de un día. Hoy incluye además las tareas atrasadas sin hacer y las terminadas hoy.
+// Las tareas sin día no salen aquí mientras están pendientes: están en la pizarra.
+function esDelDia(t, dia, hoy) {
+  if (esEvento(t) || dia !== hoy) return t.fecha === dia;
+  return t.fecha === dia || (!t.hecha && !!t.fecha && t.fecha < dia) || t.hechaEl === dia;
+}
+
+export async function delDia(dia) {
   const hoy = hoyISO();
-  const lista = (await db.todos('tareas')).filter((t) => (esEvento(t)
-    ? t.fecha === hoy
-    : t.fecha === hoy || (!t.hecha && (!t.fecha || t.fecha < hoy)) || t.hechaEl === hoy));
-  return lista.sort((a, b) =>
-    Number(a.hecha) - Number(b.hecha)
-    || (a.fecha || '9999').localeCompare(b.fecha || '9999')
-    || (a.hora || '99:99').localeCompare(b.hora || '99:99')
-    || a.creada.localeCompare(b.creada));
+  return ordenar((await db.todos('tareas')).filter((t) => esDelDia(t, dia, hoy)));
+}
+
+// Todas las tareas sin hacer (los eventos no se marcan, así que no entran).
+export async function pendientes() {
+  return ordenar((await db.todos('tareas')).filter((t) => !esEvento(t) && !t.hecha));
+}
+
+// { dia: cuántos eventos y tareas sin hacer tiene } para la barra de la semana.
+export async function cuentaPorDia(dias) {
+  const hoy = hoyISO();
+  const sinHacer = (await db.todos('tareas')).filter((t) => !t.hecha);
+  return Object.fromEntries(dias.map((d) => [d, sinHacer.filter((t) => esDelDia(t, d, hoy)).length]));
+}
+
+// Cuentas con 'AAAA-MM-DD' a mediodía UTC, para que no afecten los cambios de hora.
+export function sumarDias(dia, n) {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Los siete días (de lunes a domingo) de la semana que contiene "dia".
+export function semanaDe(dia) {
+  const lunes = sumarDias(dia, -((new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7));
+  return [0, 1, 2, 3, 4, 5, 6].map((n) => sumarDias(lunes, n));
 }

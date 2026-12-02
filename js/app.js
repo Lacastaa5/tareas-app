@@ -1,108 +1,23 @@
-// Arranque de la app y navegación entre vistas.
+// Arranque de la app, navegación entre vistas y lectura de los datos de GitHub.
 
 import * as tareas from './tareas.js';
 import * as github from './github.js';
 import { iniciarAjustes } from './ajustes.js';
 import { iniciarAnadir } from './anadir.js';
+import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
+import { crear, esFecha, textoDia, textoMomento, mayuscula } from './formato.js';
 
-const lista = document.getElementById('lista-hoy');
-
-function span(clase, texto) {
-  const s = document.createElement('span');
-  s.className = clase;
-  s.textContent = texto;
-  return s;
-}
-
-// Tarea: casilla. Evento: sin casilla, con su hora (o "Evento" si no tiene).
-function crearItem(t, hoy) {
-  const li = document.createElement('li');
-  li.dataset.id = t.id;
-  if (t.hecha) li.classList.add('hecha');
-  const evento = tareas.esEvento(t);
-
-  if (evento) {
-    li.append(span('hora', t.hora || 'Evento'));
-  } else {
-    const casilla = document.createElement('input');
-    casilla.type = 'checkbox';
-    casilla.checked = t.hecha;
-    casilla.setAttribute('aria-label', 'Hecha');
-    li.append(casilla);
-    if (t.hora) li.append(span('hora', t.hora));
-  }
-
-  li.append(span('titulo', t.titulo));
-
-  if (!evento && !t.hecha && t.fecha && t.fecha < hoy) li.append(span('etiqueta atrasada', 'Atrasada'));
-  if (t.etiqueta) li.append(span('etiqueta propia', t.etiqueta));
-  if (t.origen !== 'yo') li.append(span('etiqueta', 'Claude'));
-
-  const borrar = document.createElement('button');
-  borrar.type = 'button';
-  borrar.className = 'borrar';
-  borrar.textContent = '✕';
-  borrar.setAttribute('aria-label', 'Borrar');
-  li.append(borrar);
-  return li;
-}
-
-async function pintarHoy() {
-  const hoy = tareas.hoyISO();
-  const items = await tareas.deHoy();
-  lista.replaceChildren(...items.map((t) => crearItem(t, hoy)));
-  document.getElementById('vacio-hoy').hidden = items.length > 0;
-}
-
-function iniciarTareas() {
-  lista.addEventListener('click', async (e) => {
-    const li = e.target.closest('li[data-id]');
-    if (!li) return;
-    if (e.target.matches('input[type="checkbox"]')) {
-      await tareas.alternar(li.dataset.id);
-      await pintarHoy();
-    } else if (e.target.closest('.borrar')) {
-      const texto = li.querySelector('.titulo').textContent;
-      if (confirm(`¿Borrar "${texto}"?`)) {
-        await tareas.eliminar(li.dataset.id);
-        await pintarHoy();
-      }
-    }
-  });
-
-  pintarHoy();
-}
+const madrid = { timeZone: 'Europe/Madrid' };
 
 // --- Resúmenes y buzón (datos privados de tareas-datos) ---
 
-const madrid = { timeZone: 'Europe/Madrid' };
-const textoDia = (f) => new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', ...madrid });
-const textoMomento = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...madrid });
-
 function crearResumen(item) {
-  const li = document.createElement('li');
-  const titulo = document.createElement('div');
-  titulo.className = 'titulo';
-  titulo.textContent = String(item?.titulo ?? '');
-  if (item?.nueva === true) {
-    const e = document.createElement('span');
-    e.className = 'etiqueta nueva';
-    e.textContent = 'Nueva';
-    titulo.append(e);
-  }
+  const li = crear('li');
+  const titulo = crear('div', 'titulo', String(item?.titulo ?? ''));
+  if (item?.nueva === true) titulo.append(crear('span', 'etiqueta nueva', 'Nueva'));
   li.append(titulo);
-  if (item?.detalle) {
-    const p = document.createElement('p');
-    p.className = 'detalle';
-    p.textContent = String(item.detalle);
-    li.append(p);
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(item?.fecha)) {
-    const p = document.createElement('p');
-    p.className = 'dia';
-    p.textContent = textoDia(item.fecha);
-    li.append(p);
-  }
+  if (item?.detalle) li.append(crear('p', 'detalle', String(item.detalle)));
+  if (esFecha(item?.fecha)) li.append(crear('p', 'dia', textoDia(item.fecha)));
   return li;
 }
 
@@ -113,10 +28,12 @@ function pintarResumen(nombre, resultado) {
   if (resultado.status !== 'fulfilled') {
     lista.replaceChildren();
     nota.textContent = 'Sin datos.';
+    if (nombre === 'correo') pintarImportantes(null);
     return;
   }
   const { datos, copia } = resultado.value;
   let items = Array.isArray(datos?.items) ? datos.items : [];
+  if (nombre === 'correo') pintarImportantes(items);
   // Prácticas: se guarda el resultado para volver a pintar al cambiar el filtro.
   let filtradas = false;
   if (nombre === 'practicas') {
@@ -165,7 +82,7 @@ async function sincronizar() {
     pintarResumen('practicas', practicas);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
     if (buzon.status === 'fulfilled' && !buzon.value.copia) {
-      if (await tareas.importarBuzon(buzon.value.datos)) await pintarHoy();
+      if (await tareas.importarBuzon(buzon.value.datos)) await pintarInicio();
     }
     estado.textContent = textoEstado(resultados);
     ultimaSync = Date.now();
@@ -180,21 +97,19 @@ async function sincronizar() {
 
 function iniciarSincronizacion() {
   document.getElementById('actualizar').addEventListener('click', sincronizar);
-  // Al volver a la app (queda abierta en el móvil): fecha y tareas de hoy al día y, cada 30 min, datos nuevos.
+  // Al volver a la app (queda abierta en el móvil): fecha e Inicio al día y, cada 30 min, datos nuevos.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     mostrarFecha();
-    pintarHoy();
+    pintarInicio();
     if (Date.now() - ultimaSync > 30 * 60 * 1000) sincronizar();
   });
   sincronizar();
 }
 
 function mostrarFecha() {
-  const texto = new Date().toLocaleDateString('es-ES', {
-    weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid',
-  });
-  document.getElementById('fecha').textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+  const texto = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', ...madrid });
+  document.getElementById('fecha').textContent = mayuscula(texto);
 }
 
 // Vistas que muestran datos de GitHub y llevan la barra "Actualizar".
@@ -228,8 +143,8 @@ function registrarServiceWorker() {
 
 mostrarFecha();
 iniciarMenu();
-iniciarTareas();
-iniciarAnadir(pintarHoy);
+iniciarInicio(() => cambiarVista('correo'));
+iniciarAnadir(pintarInicio);
 iniciarAjustes(sincronizar);
 iniciarSincronizacion();
 registrarServiceWorker();

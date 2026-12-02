@@ -125,6 +125,66 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 .lista .hora { flex: none; min-width: 1.3rem; font-size: 0.85rem; font-weight: 600; color: var(--acento); font-variant-numeric: tabular-nums; }
 .etiqueta.propia { color: var(--texto); }
 
+/* Inicio: correos importantes */
+.lista.importantes li { padding: 0; }
+.importante {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+.cuando { font-size: 0.8rem; color: var(--suave); flex: none; }
+
+/* Inicio: barra de la semana */
+.semana { display: flex; align-items: stretch; gap: 0.15rem; }
+.dias { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; }
+.flecha { flex: none; width: 1.6rem; border: 0; background: none; color: var(--suave); font-size: 1.4rem; padding: 0; }
+.dia-semana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0.4rem 0;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+}
+.dia-semana .letra { font-size: 0.7rem; color: var(--suave); }
+.dia-semana .numero { font-weight: 600; }
+.dia-semana .cuantas { font-size: 0.7rem; height: 1rem; color: var(--acento); font-weight: 700; }
+.dia-semana.es-hoy { border-color: var(--acento); }
+.dia-semana[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); }
+.dia-semana[aria-pressed="true"] span { color: #fff; }
+
+/* Inicio: pizarra de pendientes */
+.pizarra { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.pizarra li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--acento);
+  border-radius: 8px;
+  background: var(--tarjeta);
+}
+.pizarra li.urgente { border-top-color: #cf222e; }
+.pizarra .titulo { flex: 1; overflow-wrap: anywhere; }
+.nota-arriba { display: flex; align-items: center; justify-content: space-between; }
+.nota-arriba input { width: 1.3rem; height: 1.3rem; margin: 0; }
+.nota-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+
 .lista.resumen li { display: block; }
 .resumen .titulo { font-weight: 600; }
 .resumen .detalle { margin: 0.25rem 0 0; }
