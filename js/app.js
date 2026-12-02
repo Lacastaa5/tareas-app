@@ -5,7 +5,8 @@ import * as github from './github.js';
 import { iniciarAjustes } from './ajustes.js';
 import { iniciarAnadir } from './anadir.js';
 import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
-import { crear, esFecha, textoDia, textoMomento, mayuscula } from './formato.js';
+import { pintarPracticas } from './practicas.js';
+import { crear, esFecha, textoDia, textoNota, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
 
@@ -13,48 +14,28 @@ const madrid = { timeZone: 'Europe/Madrid' };
 
 function crearResumen(item) {
   const li = crear('li');
-  const titulo = crear('div', 'titulo', String(item?.titulo ?? ''));
-  if (item?.nueva === true) titulo.append(crear('span', 'etiqueta nueva', 'Nueva'));
-  li.append(titulo);
+  li.append(crear('div', 'titulo', String(item?.titulo ?? '')));
   if (item?.detalle) li.append(crear('p', 'detalle', String(item.detalle)));
   if (esFecha(item?.fecha)) li.append(crear('p', 'dia', textoDia(item.fecha)));
   return li;
 }
 
-// resultado: el de Promise.allSettled sobre github.leer().
-function pintarResumen(nombre, resultado) {
-  const lista = document.getElementById(`lista-${nombre}`);
-  const nota = document.getElementById(`act-${nombre}`);
+// resultado: el de Promise.allSettled sobre github.leer('resumen-correo').
+function pintarCorreo(resultado) {
+  const lista = document.getElementById('lista-correo');
+  const nota = document.getElementById('act-correo');
   if (resultado.status !== 'fulfilled') {
     lista.replaceChildren();
     nota.textContent = 'Sin datos.';
-    if (nombre === 'correo') pintarImportantes(null);
+    pintarImportantes(null);
     return;
   }
   const { datos, copia } = resultado.value;
-  let items = Array.isArray(datos?.items) ? datos.items : [];
-  if (nombre === 'correo') pintarImportantes(items);
-  // Prácticas: se guarda el resultado para volver a pintar al cambiar el filtro.
-  let filtradas = false;
-  if (nombre === 'practicas') {
-    ultimoPracticas = resultado;
-    if (document.getElementById('solo-nuevas').checked) {
-      items = items.filter((i) => i?.nueva === true);
-      filtradas = true;
-    }
-  }
+  const items = Array.isArray(datos?.items) ? datos.items : [];
+  pintarImportantes(items);
   lista.replaceChildren(...items.map(crearResumen));
-  const partes = [];
-  if (datos?.actualizado) partes.push(`Actualizado: ${textoMomento(datos.actualizado)}`);
-  if (copia) partes.push(`copia del ${textoMomento(copia)}`);
-  if (!items.length) partes.push(filtradas ? 'ninguna nueva' : 'nada pendiente');
-  nota.textContent = partes.join(' · ');
+  nota.textContent = textoNota(datos, copia, items.length ? '' : 'nada pendiente');
 }
-
-let ultimoPracticas = null;
-document.getElementById('solo-nuevas').addEventListener('change', () => {
-  if (ultimoPracticas) pintarResumen('practicas', ultimoPracticas);
-});
 
 function textoEstado(resultados) {
   const fallo = resultados.find((r) => r.status === 'rejected');
@@ -78,8 +59,8 @@ async function sincronizar() {
   try {
     const resultados = await Promise.allSettled(['resumen-correo', 'practicas', 'tareas-claude'].map(github.leer));
     const [correo, practicas, buzon] = resultados;
-    pintarResumen('correo', correo);
-    pintarResumen('practicas', practicas);
+    pintarCorreo(correo);
+    pintarPracticas(practicas);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
     if (buzon.status === 'fulfilled' && !buzon.value.copia) {
       if (await tareas.importarBuzon(buzon.value.datos)) await pintarInicio();

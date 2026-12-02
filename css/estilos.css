@@ -125,6 +125,55 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 .lista .hora { flex: none; min-width: 1.3rem; font-size: 0.85rem; font-weight: 600; color: var(--acento); font-variant-numeric: tabular-nums; }
 .etiqueta.propia { color: var(--texto); }
 
+/* Tarjetas que se pueden tocar (prácticas) */
+.lista.resumen li.pulsable, #lista-practicas li { padding: 0; }
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+.tarjeta .titulo { flex: none; }
+.tarjeta .mas { color: var(--acento); font-size: 0.85rem; }
+
+/* Panel de detalle */
+.dialogo {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 1rem;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  border: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+.dialogo h2.titulo { font-size: 1.25rem; }
+.texto-largo { white-space: pre-line; }
+.ficha { margin: 1rem 0; }
+.ficha dt { font-size: 0.8rem; color: var(--suave); }
+.ficha dd { margin: 0 0 0.75rem; }
+.principal {
+  display: inline-block;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 8px;
+  background: var(--acento);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* Inicio: correos importantes */
 .lista.importantes li { padding: 0; }
 .importante {

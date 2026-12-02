@@ -2,19 +2,32 @@
   "actualizado": "2026-12-02T08:07:00+01:00",
   "items": [
     {
-      "titulo": "Práctica 1: informe de ejemplo",
-      "detalle": "Ejemplo ficticio. Entregar el informe en PDF por el aula virtual.",
-      "fecha": "2026-12-09"
-    },
-    {
-      "titulo": "Empresa Ejemplo S.L.: convocatoria abierta",
-      "detalle": "Ejemplo ficticio. Plaza de prácticas de media jornada; revisar requisitos.",
+      "titulo": "Empresa Ejemplo S.L.: prácticas de análisis",
+      "detalle": "Ejemplo ficticio. Media jornada en Ciudad Ejemplo.",
       "fecha": "2026-12-15",
-      "nueva": true
+      "nueva": true,
+      "descripcion": "Ejemplo ficticio. Apoyo al equipo en la preparación de informes y en la revisión de datos.",
+      "datos": {
+        "Empresa": "Empresa Ejemplo S.L.",
+        "Lugar": "Ciudad Ejemplo (híbrido)",
+        "Duración": "6 meses",
+        "Requisitos": "Estudiante de último curso; inglés intermedio"
+      },
+      "enlace": "https://example.com/oferta-1"
     },
     {
-      "titulo": "Tutoría de prácticas",
-      "detalle": "Ejemplo ficticio. Pendiente de fijar hora."
+      "titulo": "Fundación Muestra: beca de verano",
+      "detalle": "Ejemplo ficticio. Convocatoria abierta.",
+      "fecha": "2026-12-20",
+      "datos": {
+        "Entidad": "Fundación Muestra",
+        "Lugar": "En remoto"
+      },
+      "enlace": "https://example.com/oferta-2"
+    },
+    {
+      "titulo": "Taller Prueba: ayudante de proyectos",
+      "detalle": "Ejemplo ficticio. Pendiente de más datos."
     }
   ]
 }

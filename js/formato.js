@@ -16,6 +16,25 @@ export const textoMomento = (iso) => new Date(iso)
 
 export const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
+// Línea "Actualizado: … · copia del … · aviso" de cada lista de datos de GitHub.
+export function textoNota(datos, copia, aviso = '') {
+  const partes = [];
+  if (datos?.actualizado) partes.push(`Actualizado: ${textoMomento(datos.actualizado)}`);
+  if (copia) partes.push(`copia del ${textoMomento(copia)}`);
+  if (aviso) partes.push(aviso);
+  return partes.join(' · ');
+}
+
+// Solo enlaces https: lo que llega de fuera no puede colar otro tipo de dirección.
+export function enlaceSeguro(texto) {
+  try {
+    const url = new URL(texto);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function crear(etiqueta, clase = '', texto = '') {
   const e = document.createElement(etiqueta);
   if (clase) e.className = clase;
