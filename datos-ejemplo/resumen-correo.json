@@ -1,0 +1,19 @@
+{
+  "actualizado": "2026-12-02T08:07:00+01:00",
+  "items": [
+    {
+      "titulo": "Biblioteca: devolución de un libro",
+      "detalle": "Ejemplo ficticio. El préstamo de «Manual de ejemplo» vence en unos días.",
+      "fecha": "2026-12-07"
+    },
+    {
+      "titulo": "Secretaría: plazo de matrícula del taller",
+      "detalle": "Ejemplo ficticio. Hay que enviar la inscripción al taller de herramientas.",
+      "fecha": "2026-12-10"
+    },
+    {
+      "titulo": "Boletín semanal",
+      "detalle": "Ejemplo ficticio. Informativo, no requiere respuesta."
+    }
+  ]
+}

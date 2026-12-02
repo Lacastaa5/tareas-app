@@ -1,0 +1,22 @@
+{
+  "actualizado": "2026-12-02T17:30:00+01:00",
+  "tareas": [
+    {
+      "id": "2026-12-01-chat-01",
+      "titulo": "Ejemplo: comprar cartuchos de impresora",
+      "fecha": "2026-12-03",
+      "origen": "chat"
+    },
+    {
+      "id": "2026-12-02-correo-01",
+      "titulo": "Ejemplo: enviar la inscripción al taller",
+      "fecha": "2026-12-10",
+      "origen": "correo"
+    },
+    {
+      "id": "2026-12-02-chat-01",
+      "titulo": "Ejemplo: ordenar los apuntes",
+      "origen": "chat"
+    }
+  ]
+}
