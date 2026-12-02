@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#1f6feb">
+  <title>Tareas del día</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <h1>Tareas del día</h1>
+    <p id="fecha" class="fecha"></p>
+  </header>
+
+  <main>
+    <section id="vista-hoy" class="vista">
+      <h2>Hoy</h2>
+      <form id="form-tarea" class="form-tarea" autocomplete="off">
+        <input id="titulo-tarea" type="text" placeholder="Nueva tarea…" aria-label="Nueva tarea" maxlength="200" required>
+        <input id="fecha-tarea" type="date" aria-label="Fecha">
+        <button type="submit">Añadir</button>
+      </form>
+      <ul id="lista-hoy" class="lista"></ul>
+      <p id="vacio-hoy" class="vacio">No hay tareas para hoy.</p>
+    </section>
+
+    <section id="vista-resumenes" class="vista" hidden>
+      <h2>Resúmenes</h2>
+      <p class="vacio">Correo y prácticas aparecerán aquí (paso 6).</p>
+    </section>
+
+    <section id="vista-ajustes" class="vista" hidden>
+      <h2>Ajustes</h2>
+      <p class="vacio">Token de GitHub y copias (paso 6).</p>
+    </section>
+  </main>
+
+  <nav class="menu">
+    <button type="button" data-vista="hoy" aria-current="page">Hoy</button>
+    <button type="button" data-vista="resumenes">Resúmenes</button>
+    <button type="button" data-vista="ajustes">Ajustes</button>
+  </nav>
+</body>
+</html>

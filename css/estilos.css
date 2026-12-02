@@ -1,0 +1,91 @@
+:root {
+  --fondo: #f6f8fa;
+  --tarjeta: #ffffff;
+  --texto: #1f2328;
+  --suave: #656d76;
+  --acento: #1f6feb;
+  --borde: #d0d7de;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0d1117;
+    --tarjeta: #161b22;
+    --texto: #e6edf3;
+    --suave: #8d96a0;
+    --acento: #4493f8;
+    --borde: #30363d;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecera {
+  padding: 1rem 1rem 0.5rem;
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+.cabecera h1 { margin: 0; font-size: 1.4rem; }
+.fecha { margin: 0.25rem 0 0; color: var(--suave); }
+
+main { flex: 1; padding: 0 1rem 5rem; }
+h2 { font-size: 1.1rem; margin: 1rem 0 0.5rem; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.vacio { color: var(--suave); }
+
+.form-tarea { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.form-tarea input, .form-tarea button {
+  font: inherit;
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--texto);
+}
+.form-tarea input[type="text"] { flex: 1 1 100%; }
+.form-tarea input[type="date"] { flex: 1; }
+.form-tarea button { background: var(--acento); color: #fff; border-color: var(--acento); font-weight: 600; }
+
+.lista li { display: flex; align-items: center; gap: 0.6rem; }
+.lista li input[type="checkbox"] { width: 1.3rem; height: 1.3rem; flex: none; }
+.lista .titulo { flex: 1; overflow-wrap: anywhere; }
+.lista li.hecha .titulo { text-decoration: line-through; color: var(--suave); }
+.etiqueta { font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); }
+.etiqueta.atrasada { color: #cf222e; border-color: #cf222e; }
+.borrar { border: 0; background: none; color: var(--suave); font-size: 1.2rem; padding: 0.2rem 0.4rem; }
+
+.menu {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  background: var(--tarjeta);
+  border-top: 1px solid var(--borde);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.menu button {
+  flex: 1;
+  padding: 0.9rem 0;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+}
+.menu button[aria-current="page"] { color: var(--acento); font-weight: 600; }

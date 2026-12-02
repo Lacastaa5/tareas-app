@@ -1,0 +1,10 @@
+# Ajustes locales de Claude (propios de este PC)
+.claude/settings.local.json
+
+# Notas del proyecto: se quedan solo en este PC
+CLAUDE.md
+NOTAS.md
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
