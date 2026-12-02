@@ -50,9 +50,17 @@
 
     <section id="vista-anadir" class="vista" hidden>
       <h2>Añadir</h2>
-      <form id="form-tarea" class="form-tarea" autocomplete="off">
-        <input id="titulo-tarea" type="text" placeholder="Nueva tarea…" aria-label="Nueva tarea" maxlength="200" required>
-        <input id="fecha-tarea" type="date" aria-label="Fecha">
+      <form id="form-tarea" class="form-tarea form-anadir" autocomplete="off">
+        <div class="tipo" role="radiogroup" aria-label="Tipo">
+          <label><input type="radio" name="tipo" value="tarea" checked> Tarea</label>
+          <label><input type="radio" name="tipo" value="evento"> Evento</label>
+        </div>
+        <input id="titulo-tarea" type="text" placeholder="Nueva tarea…" aria-label="Título" maxlength="200" required>
+        <label class="campo">Día <input id="fecha-tarea" type="date"></label>
+        <label class="campo">Hora (opcional) <input id="hora-tarea" type="time"></label>
+        <label class="campo ancho">Etiqueta <select id="etiqueta-tarea"></select></label>
+        <input id="etiqueta-otra" type="text" placeholder="Nombre de la etiqueta" aria-label="Nueva etiqueta" maxlength="30" hidden>
+        <p id="ayuda-anadir" class="nota"></p>
         <button type="submit">Añadir</button>
       </form>
       <p id="aviso-anadida" class="nota" role="status"></p>

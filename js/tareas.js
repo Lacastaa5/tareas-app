@@ -1,20 +1,31 @@
-// Lógica de tareas. Una tarea: { id, titulo, fecha 'AAAA-MM-DD', hecha, hechaEl, creada, origen }.
+// Lógica de tareas. Una tarea: { id, titulo, tipo, fecha, hora, etiqueta, hecha, hechaEl, creada, origen }.
+// tipo: 'tarea' (con casilla) | 'evento' (sin casilla, siempre con día). Las antiguas no tienen tipo: son tareas.
+// fecha: 'AAAA-MM-DD' o null (tarea sin día). hora: 'HH:MM' o null. etiqueta: texto o null.
 // origen: 'yo' (creada en la app) | 'chat' | 'correo' (llegan del buzón de Claude).
 
 import * as db from './db.js';
+
+const HORA = /^\d{2}:\d{2}$/;
 
 // Fecha de hoy en Madrid como 'AAAA-MM-DD' (formato sueco = ISO).
 export function hoyISO() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 }
 
-export async function anadir(titulo, fecha = hoyISO()) {
-  const limpio = titulo.trim();
-  if (!limpio) return null;
+export const esEvento = (t) => t.tipo === 'evento';
+
+export async function anadir({ titulo, tipo = 'tarea', fecha = null, hora = null, etiqueta = null }) {
+  const limpio = String(titulo ?? '').trim().slice(0, 200);
+  const evento = tipo === 'evento';
+  const dia = FECHA.test(fecha) ? fecha : null;
+  if (!limpio || (evento && !dia)) return null;
   const tarea = {
     id: crypto.randomUUID(),
     titulo: limpio,
-    fecha,
+    tipo: evento ? 'evento' : 'tarea',
+    fecha: dia,
+    hora: HORA.test(hora) ? hora : null,
+    etiqueta: String(etiqueta ?? '').trim().slice(0, 30) || null,
     hecha: false,
     hechaEl: null,
     creada: new Date().toISOString(),
@@ -22,6 +33,12 @@ export async function anadir(titulo, fecha = hoyISO()) {
   };
   await db.guardar('tareas', tarea);
   return tarea;
+}
+
+// Etiquetas ya usadas en alguna tarea (para ofrecer también las propias).
+export async function etiquetasUsadas() {
+  const usadas = (await db.todos('tareas')).map((t) => t.etiqueta).filter(Boolean);
+  return [...new Set(usadas)].sort((a, b) => a.localeCompare(b, 'es'));
 }
 
 export async function alternar(id) {
@@ -76,12 +93,16 @@ export async function importarBuzon(datos) {
   return nuevas;
 }
 
-// Tareas de hoy: las de fecha hoy, las atrasadas sin hacer y las terminadas hoy.
-// Orden: pendientes primero, luego por fecha y por creación.
+// Lo de hoy: eventos de hoy; tareas de hoy, atrasadas o sin día sin hacer, y las terminadas hoy.
+// Orden: pendientes primero, luego por día (sin día al final), hora y creación.
 export async function deHoy() {
   const hoy = hoyISO();
-  const lista = (await db.todos('tareas')).filter((t) =>
-    t.fecha === hoy || (!t.hecha && t.fecha < hoy) || t.hechaEl === hoy);
+  const lista = (await db.todos('tareas')).filter((t) => (esEvento(t)
+    ? t.fecha === hoy
+    : t.fecha === hoy || (!t.hecha && (!t.fecha || t.fecha < hoy)) || t.hechaEl === hoy));
   return lista.sort((a, b) =>
-    Number(a.hecha) - Number(b.hecha) || a.fecha.localeCompare(b.fecha) || a.creada.localeCompare(b.creada));
+    Number(a.hecha) - Number(b.hecha)
+    || (a.fecha || '9999').localeCompare(b.fecha || '9999')
+    || (a.hora || '99:99').localeCompare(b.hora || '99:99')
+    || a.creada.localeCompare(b.creada));
 }

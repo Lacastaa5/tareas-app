@@ -3,37 +3,40 @@
 import * as tareas from './tareas.js';
 import * as github from './github.js';
 import { iniciarAjustes } from './ajustes.js';
+import { iniciarAnadir } from './anadir.js';
 
 const lista = document.getElementById('lista-hoy');
 
+function span(clase, texto) {
+  const s = document.createElement('span');
+  s.className = clase;
+  s.textContent = texto;
+  return s;
+}
+
+// Tarea: casilla. Evento: sin casilla, con su hora (o "Evento" si no tiene).
 function crearItem(t, hoy) {
   const li = document.createElement('li');
   li.dataset.id = t.id;
   if (t.hecha) li.classList.add('hecha');
+  const evento = tareas.esEvento(t);
 
-  const casilla = document.createElement('input');
-  casilla.type = 'checkbox';
-  casilla.checked = t.hecha;
-  casilla.setAttribute('aria-label', 'Hecha');
-
-  const titulo = document.createElement('span');
-  titulo.className = 'titulo';
-  titulo.textContent = t.titulo;
-
-  li.append(casilla, titulo);
-
-  if (!t.hecha && t.fecha < hoy) {
-    const e = document.createElement('span');
-    e.className = 'etiqueta atrasada';
-    e.textContent = 'Atrasada';
-    li.append(e);
+  if (evento) {
+    li.append(span('hora', t.hora || 'Evento'));
+  } else {
+    const casilla = document.createElement('input');
+    casilla.type = 'checkbox';
+    casilla.checked = t.hecha;
+    casilla.setAttribute('aria-label', 'Hecha');
+    li.append(casilla);
+    if (t.hora) li.append(span('hora', t.hora));
   }
-  if (t.origen !== 'yo') {
-    const e = document.createElement('span');
-    e.className = 'etiqueta';
-    e.textContent = 'Claude';
-    li.append(e);
-  }
+
+  li.append(span('titulo', t.titulo));
+
+  if (!evento && !t.hecha && t.fecha && t.fecha < hoy) li.append(span('etiqueta atrasada', 'Atrasada'));
+  if (t.etiqueta) li.append(span('etiqueta propia', t.etiqueta));
+  if (t.origen !== 'yo') li.append(span('etiqueta', 'Claude'));
 
   const borrar = document.createElement('button');
   borrar.type = 'button';
@@ -52,23 +55,6 @@ async function pintarHoy() {
 }
 
 function iniciarTareas() {
-  const form = document.getElementById('form-tarea');
-  const titulo = document.getElementById('titulo-tarea');
-  const fecha = document.getElementById('fecha-tarea');
-  fecha.value = tareas.hoyISO();
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const texto = titulo.value;
-    const dia = fecha.value || tareas.hoyISO();
-    titulo.value = '';
-    fecha.value = tareas.hoyISO();
-    const nueva = await tareas.anadir(texto, dia);
-    document.getElementById('aviso-anadida').textContent = nueva ? `Añadida para el ${textoDia(dia)}.` : '';
-    await pintarHoy();
-    titulo.focus();
-  });
-
   lista.addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
@@ -243,6 +229,7 @@ function registrarServiceWorker() {
 mostrarFecha();
 iniciarMenu();
 iniciarTareas();
+iniciarAnadir(pintarHoy);
 iniciarAjustes(sincronizar);
 iniciarSincronizacion();
 registrarServiceWorker();

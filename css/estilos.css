@@ -92,6 +92,39 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 .secundario:disabled { opacity: 0.6; }
 .form-tarea input[type="password"] { flex: 1; min-width: 0; }
 
+/* Formulario de Añadir */
+.form-anadir > * { flex: 1 1 100%; }
+.form-anadir .campo { flex: 1 1 40%; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--suave); }
+.form-anadir .campo.ancho { flex-basis: 100%; }
+.form-anadir .campo input, .form-anadir select {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--texto);
+}
+.form-anadir .nota { margin: 0; }
+.tipo { display: flex; gap: 0.5rem; }
+.tipo label {
+  flex: 1;
+  text-align: center;
+  padding: 0.55rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--suave);
+}
+.tipo input { position: absolute; opacity: 0; pointer-events: none; }
+.tipo label:has(input:checked) { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+.tipo label:has(input:focus-visible) { outline: 2px solid var(--acento); }
+
+/* Inicio: hora de eventos y tareas, y etiqueta propia */
+.lista .hora { flex: none; min-width: 1.3rem; font-size: 0.85rem; font-weight: 600; color: var(--acento); font-variant-numeric: tabular-nums; }
+.etiqueta.propia { color: var(--texto); }
+
 .lista.resumen li { display: block; }
 .resumen .titulo { font-weight: 600; }
 .resumen .detalle { margin: 0.25rem 0 0; }
