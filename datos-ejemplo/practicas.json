@@ -9,7 +9,8 @@
     {
       "titulo": "Empresa Ejemplo S.L.: convocatoria abierta",
       "detalle": "Ejemplo ficticio. Plaza de prácticas de media jornada; revisar requisitos.",
-      "fecha": "2026-12-15"
+      "fecha": "2026-12-15",
+      "nueva": true
     },
     {
       "titulo": "Tutoría de prácticas",

@@ -97,6 +97,12 @@ function crearResumen(item) {
   const titulo = document.createElement('div');
   titulo.className = 'titulo';
   titulo.textContent = String(item?.titulo ?? '');
+  if (item?.nueva === true) {
+    const e = document.createElement('span');
+    e.className = 'etiqueta nueva';
+    e.textContent = 'Nueva';
+    titulo.append(e);
+  }
   li.append(titulo);
   if (item?.detalle) {
     const p = document.createElement('p');
@@ -123,14 +129,28 @@ function pintarResumen(nombre, resultado) {
     return;
   }
   const { datos, copia } = resultado.value;
-  const items = Array.isArray(datos?.items) ? datos.items : [];
+  let items = Array.isArray(datos?.items) ? datos.items : [];
+  // Prácticas: se guarda el resultado para volver a pintar al cambiar el filtro.
+  let filtradas = false;
+  if (nombre === 'practicas') {
+    ultimoPracticas = resultado;
+    if (document.getElementById('solo-nuevas').checked) {
+      items = items.filter((i) => i?.nueva === true);
+      filtradas = true;
+    }
+  }
   lista.replaceChildren(...items.map(crearResumen));
   const partes = [];
   if (datos?.actualizado) partes.push(`Actualizado: ${textoMomento(datos.actualizado)}`);
   if (copia) partes.push(`copia del ${textoMomento(copia)}`);
-  if (!items.length) partes.push('nada pendiente');
+  if (!items.length) partes.push(filtradas ? 'ninguna nueva' : 'nada pendiente');
   nota.textContent = partes.join(' · ');
 }
+
+let ultimoPracticas = null;
+document.getElementById('solo-nuevas').addEventListener('change', () => {
+  if (ultimoPracticas) pintarResumen('practicas', ultimoPracticas);
+});
 
 function textoEstado(resultados) {
   const fallo = resultados.find((r) => r.status === 'rejected');

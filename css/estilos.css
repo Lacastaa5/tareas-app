@@ -70,6 +70,8 @@ h2 { font-size: 1.1rem; margin: 1rem 0 0.5rem; }
 .lista li.hecha .titulo { text-decoration: line-through; color: var(--suave); }
 .etiqueta { font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); }
 .etiqueta.atrasada { color: #cf222e; border-color: #cf222e; }
+.etiqueta.nueva { color: #0969da; border-color: #0969da; margin-left: 0.35rem; font-weight: normal; }
+.filtro { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--suave); margin-top: 1rem; }
 h3 { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
 .nota { color: var(--suave); font-size: 0.85rem; margin: 0 0 0.5rem; }
 .estado { margin: 0 0 0.75rem; }
