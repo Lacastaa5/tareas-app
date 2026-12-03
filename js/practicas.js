@@ -1,11 +1,13 @@
-// Vista Prácticas: ofertas de los últimos 14 días, filtro "Solo nuevas" y detalle de cada una.
-// Cada oferta de practicas.json: { titulo, detalle?, fecha?, nueva?, descripcion?, datos?: { campo: valor }, enlace? }
+// Vista Prácticas: ofertas de los últimos 14 días, filtros por zona y "Solo nuevas", y detalle de cada una.
+// Cada oferta de practicas.json: { titulo, zona?: 'madrid'|'europa', detalle?, fecha?, nueva?, descripcion?, datos?: { campo: valor }, enlace? }
 
 import { mostrarDialogo } from './dialogo.js';
 import { crear, boton, esFecha, textoDia, textoDiaLargo, mayuscula, textoNota, enlaceSeguro } from './formato.js';
 
 const filtro = document.getElementById('solo-nuevas');
-let ultimo = null; // se guarda para volver a pintar al cambiar el filtro
+const zonas = document.getElementById('zona-practicas');
+const NOMBRES_ZONA = { madrid: 'Madrid', europa: 'Europa' };
+let ultimo = null; // se guarda para volver a pintar al cambiar un filtro
 
 const tituloCon = (etiqueta, item) => {
   const t = crear(etiqueta, 'titulo', String(item?.titulo ?? ''));
@@ -66,12 +68,23 @@ export function pintarPracticas(resultado) {
     return;
   }
   const { datos, copia } = resultado.value;
-  let items = (Array.isArray(datos?.items) ? datos.items : []).filter(Boolean);
+  const todas = (Array.isArray(datos?.items) ? datos.items : []).filter(Boolean);
+  const zona = zonas.querySelector('input:checked').value;
+  let items = zona ? todas.filter((i) => i.zona === zona) : todas;
   if (filtro.checked) items = items.filter((i) => i.nueva === true);
   lista.replaceChildren(...items.map(crearOferta));
-  nota.textContent = textoNota(datos, copia, items.length ? '' : (filtro.checked ? 'ninguna nueva' : 'nada pendiente'));
+
+  let aviso = '';
+  if (!items.length) {
+    // Los datos escritos antes de añadir "zona" no la traen: se avisa en vez de decir que no hay.
+    if (zona && todas.length && !todas.some((i) => i.zona)) aviso = 'la zona llegará con la próxima actualización; mira en «Todas»';
+    else aviso = `${filtro.checked ? 'ninguna nueva' : 'nada pendiente'}${zona ? ` en ${NOMBRES_ZONA[zona]}` : ''}`;
+  }
+  nota.textContent = textoNota(datos, copia, aviso);
 }
 
-filtro.addEventListener('change', () => {
-  if (ultimo) pintarPracticas(ultimo);
-});
+for (const control of [filtro, zonas]) {
+  control.addEventListener('change', () => {
+    if (ultimo) pintarPracticas(ultimo);
+  });
+}

@@ -7,6 +7,7 @@ import { iniciarAnadir } from './anadir.js';
 import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
 import { pintarPracticas } from './practicas.js';
 import { pintarCorreo } from './correo.js';
+import { actualizarTiempo } from './tiempo.js';
 import { crear, boton, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
@@ -53,12 +54,16 @@ async function sincronizar() {
 }
 
 function iniciarSincronizacion() {
-  document.getElementById('actualizar').addEventListener('click', sincronizar);
+  document.getElementById('actualizar').addEventListener('click', () => {
+    sincronizar();
+    actualizarTiempo(true);
+  });
   // Al volver a la app (queda abierta en el móvil): fecha e Inicio al día y, cada 30 min, datos nuevos.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     mostrarFecha();
     pintarInicio();
+    actualizarTiempo();
     if (Date.now() - ultimaSync > 30 * 60 * 1000) sincronizar();
   });
   sincronizar();
@@ -88,6 +93,8 @@ const PESTANAS = [
 function cambiarVista(nombre) {
   document.getElementById('barra-sync').hidden = !PESTANAS.find((p) => p.vista === nombre)?.sincroniza;
   document.getElementById('aviso-anadida').textContent = '';
+  // En Inicio la fecha ya sale en la tarjeta del tiempo.
+  document.getElementById('fecha').hidden = nombre === 'inicio';
   window.scrollTo(0, 0);
   document.querySelectorAll('.vista').forEach((v) => {
     v.hidden = v.id !== `vista-${nombre}`;
@@ -138,4 +145,5 @@ iniciarInicio(() => cambiarVista('correo'));
 iniciarAnadir(pintarInicio);
 iniciarAjustes(sincronizar);
 iniciarSincronizacion();
+actualizarTiempo();
 registrarServiceWorker();

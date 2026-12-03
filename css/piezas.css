@@ -292,6 +292,20 @@ a.boton { display: inline-block; text-decoration: none; padding: var(--relleno-b
 .dia-semana.es-hoy .numero { border-color: var(--acento); }
 .dia-semana[aria-pressed="true"] .numero { border-color: transparent; background: var(--degradado) border-box; color: var(--sobre-acento); font-weight: var(--peso-medio); }
 
+/* --- Tiempo: ahora (icono, grados, resumen) y tres tramos del día --- */
+a.nota { display: inline-block; margin: 0; }
+.tiempo-ahora { display: flex; align-items: center; gap: var(--esp-3); margin: var(--esp-3) 0; }
+.tiempo-icono, .tiempo-grados { font-size: var(--tam-xxl); line-height: 1; }
+.tiempo-grados { font-weight: var(--peso-fuerte); font-variant-numeric: tabular-nums; }
+.tiempo-datos { display: flex; flex-direction: column; min-width: 0; }
+.tiempo-datos .titulo { font-weight: var(--peso-medio); }
+.tiempo-datos .nota { margin: 0; }
+.tiempo-tramos { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2); margin: 0 0 var(--esp-3); padding: 0; }
+.tiempo-tramos li { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-2); border-radius: var(--radio); background: var(--acento-suave); }
+.tiempo-tramos .nombre, .tiempo-tramos .lluvia { font-size: var(--tam-xs); color: var(--suave); }
+.tiempo-tramos .icono { font-size: var(--tam-xl); line-height: 1; }
+.tiempo-tramos .grados { font-weight: var(--peso-medio); font-variant-numeric: tabular-nums; }
+
 /* --- Panel de detalle (a pantalla completa) --- */
 .dialogo {
   width: 100%;

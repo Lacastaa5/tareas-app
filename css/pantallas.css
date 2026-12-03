@@ -8,6 +8,13 @@ main { flex: 1; padding: 0 var(--esp-4) var(--hueco-menu); }
 .barra-sync .nota { margin: 0; }
 
 /* Inicio */
+.bloque-tiempo { margin-top: var(--esp-3); }
+.bloque-tiempo h2 { margin: 0; }
+.bloque-tiempo > .nota:first-child { margin: 0; }
+
+/* Prácticas */
+#zona-practicas { margin-bottom: var(--esp-3); }
+
 .bloque-semana { margin-top: var(--esp-5); padding-left: var(--esp-2); padding-right: var(--esp-2); }
 .bloque-semana .fila-titulo { padding: 0 var(--esp-2); }
 

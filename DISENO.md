@@ -41,6 +41,7 @@ Para verlo todo junto: abrir `muestra.html` (en local, `http://localhost:8080/mu
 | Selector | Elegir una opción entre pocas | `div.selector` con `label` + `input type="radio"` |
 | Filtro | Píldora que se activa y desactiva | `label.filtro` con `input type="checkbox"` |
 | Semana | Siete días en círculo con flechas | `.semana` con `.flecha` y `.dias` > `button.dia-semana` (`.letra`, `.numero`, `.cuantas`; `es-hoy`, `aria-pressed`) |
+| Tiempo | Tiempo de ahora y por tramos, dentro de una tarjeta | `.tiempo-ahora` (`.tiempo-icono`, `.tiempo-grados`, `.tiempo-datos`) y `ul.tiempo-tramos` con `.nombre`, `.icono`, `.grados`, `.lluvia`; `a.nota` para la fuente |
 | Panel de detalle | Pantalla completa encima de la actual | `dialog.dialogo`; en la app, `mostrarDialogo(nodos)` de `js/dialogo.js` |
 | Ficha | Lista de campo y valor | `dl.ficha` con `dt` y `dd` |
 | Menú de pestañas | Navegación inferior; la activa es una píldora con nombre | Lo genera `js/app.js` en `nav.menu` |

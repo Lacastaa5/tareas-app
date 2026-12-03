@@ -6,6 +6,7 @@
       "detalle": "Ejemplo ficticio. Media jornada en Ciudad Ejemplo.",
       "fecha": "2026-12-15",
       "nueva": true,
+      "zona": "madrid",
       "descripcion": "Ejemplo ficticio. Apoyo al equipo en la preparación de informes y en la revisión de datos.",
       "datos": {
         "Empresa": "Empresa Ejemplo S.L.",
@@ -19,6 +20,7 @@
       "titulo": "Fundación Muestra: beca de verano",
       "detalle": "Ejemplo ficticio. Convocatoria abierta.",
       "fecha": "2026-12-20",
+      "zona": "europa",
       "datos": {
         "Entidad": "Fundación Muestra",
         "Lugar": "En remoto"

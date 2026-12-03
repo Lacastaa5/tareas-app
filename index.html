@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'">
+        content="default-src 'self'; connect-src 'self' https://api.github.com https://api.open-meteo.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">
   <title>Tareas del día</title>
@@ -30,6 +30,14 @@
     </div>
 
     <section id="vista-inicio" class="vista">
+      <div class="tarjeta bloque-tiempo">
+        <p class="nota">Hoy</p>
+        <h2 id="tiempo-fecha"></h2>
+        <div id="tiempo-cuerpo"></div>
+        <p id="tiempo-nota" class="nota"></p>
+        <a class="nota" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Datos: Open-Meteo.com</a>
+      </div>
+
       <h2>Correos importantes</h2>
       <ul id="lista-importantes" class="lista"></ul>
       <p id="vacio-importantes" class="vacio" hidden></p>
@@ -66,6 +74,11 @@
         <label class="filtro"><input type="checkbox" id="solo-nuevas"> Solo nuevas</label>
       </div>
       <p class="nota">Ofertas de los últimos 14 días.</p>
+      <div id="zona-practicas" class="selector" role="radiogroup" aria-label="Zona">
+        <label><input type="radio" name="zona" value="" checked> Todas</label>
+        <label><input type="radio" name="zona" value="madrid"> Madrid</label>
+        <label><input type="radio" name="zona" value="europa"> Europa</label>
+      </div>
       <p id="act-practicas" class="nota"></p>
       <ul id="lista-practicas" class="lista resumen"></ul>
     </section>
