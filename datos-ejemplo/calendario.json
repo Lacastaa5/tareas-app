@@ -1,0 +1,7 @@
+{
+  "actualizado": "2026-01-15T08:07:00+01:00",
+  "items": [
+    { "titulo": "Examen · Asignatura de ejemplo", "fecha": "2026-12-04", "hora": "08:00", "fin": "12:00", "lugar": "A-000" },
+    { "titulo": "Evento de ejemplo todo el día", "fecha": "2026-12-05" }
+  ]
+}

@@ -1,6 +1,7 @@
 // Vista Inicio: correos importantes, barra de la semana y pizarra de pendientes.
 
 import * as tareas from './tareas.js';
+import { mezclar } from './calendario.js';
 import { crear, boton, esFecha, textoDia, textoDiaLargo, mayuscula } from './formato.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,17 +31,27 @@ function etiquetas(t, hoy) {
 }
 
 // Fila de la lista del día. Tarea: casilla. Evento: un punto en su lugar. Hora y etiquetas, debajo.
+// Los eventos de Google Calendar son de solo lectura: sin id ni botón de borrar.
 function crearFila(t, hoy) {
   const li = crear('li', t.hecha ? 'tarjeta fila hecha' : 'tarjeta fila');
-  li.dataset.id = t.id;
+  const google = t.origen === 'google';
   const evento = tareas.esEvento(t);
   const pie = crear('div', 'tarjeta-pie');
-  if (t.hora) pie.append(crear('span', 'etiqueta hora', t.hora));
-  if (evento) pie.append(crear('span', 'etiqueta', 'Evento'));
-  pie.append(...etiquetas(t, hoy));
+  if (t.hora) pie.append(crear('span', 'etiqueta hora', t.fin ? `${t.hora}–${t.fin}` : t.hora));
+  if (google) {
+    if (t.lugar) pie.append(crear('span', 'etiqueta propia', t.lugar));
+    pie.append(crear('span', 'etiqueta', 'Google'));
+  } else {
+    if (evento) pie.append(crear('span', 'etiqueta', 'Evento'));
+    pie.append(...etiquetas(t, hoy));
+  }
   const cuerpo = crear('div', 'tarjeta-cuerpo');
   cuerpo.append(crear('span', 'titulo', t.titulo), pie);
-  li.append(evento ? crear('span', 'punto') : casilla(t), cuerpo, boton('boton-icono borrar', '✕', 'Borrar'));
+  li.append(evento ? crear('span', 'punto') : casilla(t), cuerpo);
+  if (!google) {
+    li.dataset.id = t.id;
+    li.append(boton('boton-icono borrar', '✕', 'Borrar'));
+  }
   return li;
 }
 
@@ -75,12 +86,14 @@ export async function pintarInicio() {
   const hoy = tareas.hoyISO();
   const activo = elegido || hoy;
   const semana = tareas.semanaDe(activo);
-  const [delDia, pendientes, cuenta] = await Promise.all([
-    tareas.delDia(activo), tareas.pendientes(), tareas.cuentaPorDia(semana),
-  ]);
+  const [pendientes, ...locales] = await Promise.all([tareas.pendientes(), ...semana.map(tareas.delDia)]);
   if (mio !== turno) return;
+  // Cada día de la semana, con los eventos de Google Calendar añadidos.
+  const dias = semana.map((d, i) => mezclar(d, locales[i]));
+  const delDia = dias[semana.indexOf(activo)];
 
-  $('dias-semana').replaceChildren(...semana.map((d, i) => crearDia(d, i, cuenta[d], hoy, activo)));
+  $('dias-semana').replaceChildren(...semana.map((d, i) =>
+    crearDia(d, i, dias[i].filter((t) => !t.hecha).length, hoy, activo)));
   $('volver-hoy').hidden = activo === hoy;
   $('titulo-dia').textContent = activo === hoy ? 'Hoy' : mayuscula(textoDiaLargo(activo));
   $('lista-hoy').replaceChildren(...delDia.map((t) => crearFila(t, hoy)));

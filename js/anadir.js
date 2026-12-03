@@ -1,6 +1,7 @@
 // Vista Añadir: nueva tarea o evento, con día, hora y etiqueta.
 
 import * as tareas from './tareas.js';
+import { enlaceGoogle } from './calendario.js';
 
 const FIJAS = ['Universidad', 'Examen', 'Entrega', 'Prácticas', 'Personal'];
 const OTRA = '__otra';
@@ -26,6 +27,7 @@ export function iniciarAnadir(alAnadir) {
   const otra = document.getElementById('etiqueta-otra');
   const ayuda = document.getElementById('ayuda-anadir');
   const aviso = document.getElementById('aviso-anadida');
+  const aGoogle = document.getElementById('a-google');
   const tipo = () => form.elements.tipo.value;
 
   function ajustarTipo() {
@@ -64,6 +66,8 @@ export function iniciarAnadir(alAnadir) {
     const que = nueva.tipo === 'evento' ? 'Evento añadido' : 'Tarea añadida';
     const cuando = nueva.fecha ? `para el ${textoDia(nueva.fecha)}` : 'sin día';
     aviso.textContent = `${que} ${cuando}${nueva.hora ? ` a las ${nueva.hora}` : ''}.`;
+    aGoogle.hidden = !nueva.fecha;
+    if (nueva.fecha) aGoogle.href = enlaceGoogle(nueva);
     titulo.value = '';
     fecha.value = tareas.hoyISO();
     hora.value = '';

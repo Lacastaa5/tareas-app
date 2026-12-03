@@ -5,7 +5,7 @@ import * as db from './db.js';
 
 const CLAVE = 'token';
 const DIAS_VALIDEZ = 90;
-const COPIAS = ['copia-resumen-correo', 'copia-practicas', 'copia-tareas-claude'];
+const COPIAS = ['copia-resumen-correo', 'copia-practicas', 'copia-tareas-claude', 'copia-calendario'];
 
 export async function obtenerToken() {
   return (await db.obtener('ajustes', CLAVE))?.valor || '';

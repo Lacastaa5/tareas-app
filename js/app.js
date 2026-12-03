@@ -8,6 +8,7 @@ import { iniciarInicio, pintarInicio, pintarImportantes } from './inicio.js';
 import { pintarPracticas } from './practicas.js';
 import { pintarCorreo } from './correo.js';
 import { actualizarTiempo } from './tiempo.js';
+import { ponerCalendario } from './calendario.js';
 import { crear, boton, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
@@ -34,15 +35,18 @@ async function sincronizar() {
   boton.disabled = true;
   estado.textContent = 'Actualizando…';
   try {
-    const resultados = await Promise.allSettled(['resumen-correo', 'practicas', 'tareas-claude'].map(github.leer));
-    const [correo, practicas, buzon] = resultados;
+    const resultados = await Promise.allSettled(
+      ['resumen-correo', 'practicas', 'tareas-claude', 'calendario'].map(github.leer),
+    );
+    const [correo, practicas, buzon, calendario] = resultados;
     pintarImportantes(pintarCorreo(correo));
     pintarPracticas(practicas);
+    ponerCalendario(calendario);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
-    if (buzon.status === 'fulfilled' && !buzon.value.copia) {
-      if (await tareas.importarBuzon(buzon.value.datos)) await pintarInicio();
-    }
-    estado.textContent = textoEstado(resultados);
+    if (buzon.status === 'fulfilled' && !buzon.value.copia) await tareas.importarBuzon(buzon.value.datos);
+    await pintarInicio();
+    // El calendario es opcional: si su archivo falla, no tapa el estado de lo demás.
+    estado.textContent = textoEstado(resultados.filter((r) => r !== calendario || r.status === 'fulfilled'));
     ultimaSync = Date.now();
   } catch (err) {
     console.error('Sincronizar:', err);
@@ -93,6 +97,7 @@ const PESTANAS = [
 function cambiarVista(nombre) {
   document.getElementById('barra-sync').hidden = !PESTANAS.find((p) => p.vista === nombre)?.sincroniza;
   document.getElementById('aviso-anadida').textContent = '';
+  document.getElementById('a-google').hidden = true;
   // En Inicio la fecha ya sale en la tarjeta del tiempo.
   document.getElementById('fecha').hidden = nombre === 'inicio';
   window.scrollTo(0, 0);

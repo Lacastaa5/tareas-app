@@ -117,13 +117,6 @@ export async function pendientes() {
   return ordenar((await db.todos('tareas')).filter((t) => !esEvento(t) && !t.hecha));
 }
 
-// { dia: cuántos eventos y tareas sin hacer tiene } para la barra de la semana.
-export async function cuentaPorDia(dias) {
-  const hoy = hoyISO();
-  const sinHacer = (await db.todos('tareas')).filter((t) => !t.hecha);
-  return Object.fromEntries(dias.map((d) => [d, sinHacer.filter((t) => esDelDia(t, d, hoy)).length]));
-}
-
 // Cuentas con 'AAAA-MM-DD' a mediodía UTC, para que no afecten los cambios de hora.
 export function sumarDias(dia, n) {
   const d = new Date(`${dia}T12:00:00Z`);
