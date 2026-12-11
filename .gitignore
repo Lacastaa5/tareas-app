@@ -5,6 +5,9 @@
 CLAUDE.md
 NOTAS.md
 
+# Copia local del repo PRIVADO de datos: nunca subirla a este repo público
+tareas-datos/
+
 # Archivos del sistema
 Thumbs.db
 desktop.ini
