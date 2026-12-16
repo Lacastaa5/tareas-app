@@ -1,4 +1,4 @@
-// Vista Añadir: nueva tarea o evento, con día, hora y etiqueta.
+// Desplegable «Añadir» del Calendario: nueva tarea o evento, con día, hora y etiqueta.
 
 import * as tareas from './tareas.js';
 import { enlaceGoogle } from './calendario.js';
@@ -17,8 +17,8 @@ async function pintarEtiquetas(select) {
   select.replaceChildren(...opciones.map(([valor, texto]) => new Option(texto, valor)));
 }
 
-// alAnadir: se llama tras guardar (para repintar Inicio).
-export function iniciarAnadir(alAnadir) {
+// alAnadir: se llama tras guardar (para repintar). diaPorDefecto: devuelve el día con el que empieza el formulario.
+export function iniciarAnadir(alAnadir, diaPorDefecto = tareas.hoyISO) {
   const form = document.getElementById('form-tarea');
   const titulo = document.getElementById('titulo-tarea');
   const fecha = document.getElementById('fecha-tarea');
@@ -69,7 +69,7 @@ export function iniciarAnadir(alAnadir) {
     aGoogle.hidden = !nueva.fecha;
     if (nueva.fecha) aGoogle.href = enlaceGoogle(nueva);
     titulo.value = '';
-    fecha.value = tareas.hoyISO();
+    fecha.value = diaPorDefecto();
     hora.value = '';
     mostrarOtra(false);
     await pintarEtiquetas(etiqueta);
@@ -77,7 +77,7 @@ export function iniciarAnadir(alAnadir) {
     titulo.focus();
   });
 
-  fecha.value = tareas.hoyISO();
+  fecha.value = diaPorDefecto();
   ajustarTipo();
   pintarEtiquetas(etiqueta);
 }

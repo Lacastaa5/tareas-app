@@ -32,7 +32,7 @@ function etiquetas(t, hoy) {
 
 // Fila de la lista del día. Tarea: casilla. Evento: un punto en su lugar. Hora y etiquetas, debajo.
 // Los eventos de Google Calendar son de solo lectura: sin id ni botón de borrar.
-function crearFila(t, hoy) {
+export function crearFila(t, hoy) {
   const li = crear('li', t.hecha ? 'tarjeta fila hecha' : 'tarjeta fila');
   const google = t.origen === 'google';
   const evento = tareas.esEvento(t);
@@ -122,8 +122,30 @@ function elegir(dia) {
   pintarInicio();
 }
 
-// irAlCorreo: se llama al tocar un correo importante.
-export function iniciarInicio(irAlCorreo) {
+// Marcar y borrar dentro de "contenedor". alCambiar: se llama después, para repintar.
+export function atenderTareas(contenedor, alCambiar) {
+  contenedor.addEventListener('click', async (e) => {
+    const li = e.target.closest('li[data-id]');
+    if (!li) return;
+    if (e.target.matches('input[type="checkbox"]')) {
+      // Primero la animación corta (si el móvil no pide reducir movimiento) y después se guarda.
+      e.target.disabled = true;
+      li.classList.add('marcando');
+      await Promise.allSettled(li.getAnimations().map((anim) => anim.finished));
+      await tareas.alternar(li.dataset.id);
+      await alCambiar();
+    } else if (e.target.closest('.borrar')) {
+      const texto = li.querySelector('.titulo').textContent;
+      if (confirm(`¿Borrar "${texto}"?`)) {
+        await tareas.eliminar(li.dataset.id);
+        await alCambiar();
+      }
+    }
+  });
+}
+
+// irAlCorreo: se llama al tocar un correo importante. alCambiar: tras marcar o borrar algo.
+export function iniciarInicio(irAlCorreo, alCambiar) {
   $('lista-importantes').addEventListener('click', (e) => {
     if (e.target.closest('.tarjeta-boton')) irAlCorreo();
   });
@@ -136,24 +158,7 @@ export function iniciarInicio(irAlCorreo) {
   $('volver-hoy').addEventListener('click', () => elegir(tareas.hoyISO()));
 
   // Marcar y borrar, tanto en la lista del día como en la pizarra.
-  $('vista-inicio').addEventListener('click', async (e) => {
-    const li = e.target.closest('li[data-id]');
-    if (!li) return;
-    if (e.target.matches('input[type="checkbox"]')) {
-      // Primero la animación corta (si el móvil no pide reducir movimiento) y después se guarda.
-      e.target.disabled = true;
-      li.classList.add('marcando');
-      await Promise.allSettled(li.getAnimations().map((anim) => anim.finished));
-      await tareas.alternar(li.dataset.id);
-      await pintarInicio();
-    } else if (e.target.closest('.borrar')) {
-      const texto = li.querySelector('.titulo').textContent;
-      if (confirm(`¿Borrar "${texto}"?`)) {
-        await tareas.eliminar(li.dataset.id);
-        await pintarInicio();
-      }
-    }
-  });
+  atenderTareas($('vista-inicio'), alCambiar);
 
   pintarInicio();
 }

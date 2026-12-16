@@ -1,0 +1,10 @@
+{
+  "actualizado": "2026-12-16T08:10:00+01:00",
+  "items": [
+    { "titulo": "El Real Zaragoza gana en casa (ejemplo)", "detalle": "Noticia inventada para probar la app en el PC.", "tema": "deporte", "fuente": "Medio de ejemplo", "enlace": "https://example.com/zaragoza" },
+    { "titulo": "Sorteo de un torneo de tenis (ejemplo)", "detalle": "Noticia inventada para probar la app en el PC.", "tema": "deporte", "fuente": "Medio de ejemplo", "enlace": "https://example.com/tenis" },
+    { "titulo": "Nueva obra en Huesca (ejemplo)", "detalle": "Noticia inventada para probar la app en el PC.", "tema": "aragon", "fuente": "Medio de ejemplo", "enlace": "https://example.com/huesca" },
+    { "titulo": "Debate en el Congreso (ejemplo)", "detalle": "Noticia inventada, sin enlace.", "tema": "politica", "fuente": "Medio de ejemplo" },
+    { "titulo": "Dato de inflación (ejemplo)", "detalle": "Noticia inventada para probar la app en el PC.", "tema": "economia", "fuente": "Medio de ejemplo", "enlace": "https://example.com/ipc" }
+  ]
+}

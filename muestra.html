@@ -149,6 +149,43 @@ respeta los saltos de línea.</p>
       </div>
     </div>
 
+    <h2>Mes</h2>
+    <div class="tarjeta bloque-mes">
+      <div class="semana">
+        <button type="button" class="flecha" aria-label="Mes anterior">‹</button>
+        <div class="dias mes">
+          <span class="letra">L</span><span class="letra">M</span><span class="letra">X</span><span class="letra">J</span><span class="letra">V</span><span class="letra">S</span><span class="letra">D</span>
+          <span></span>
+          <button type="button" class="dia-semana"><span class="numero">1</span><span class="cuantas">1</span></button>
+          <button type="button" class="dia-semana es-hoy"><span class="numero">2</span><span class="cuantas">3</span></button>
+          <button type="button" class="dia-semana" aria-pressed="true"><span class="numero">3</span><span class="cuantas">1</span></button>
+          <button type="button" class="dia-semana"><span class="numero">4</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="numero">5</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="numero">6</span><span class="cuantas"></span></button>
+          <button type="button" class="dia-semana"><span class="numero">7</span><span class="cuantas"></span></button>
+        </div>
+        <button type="button" class="flecha" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+
+    <h2>Desplegables</h2>
+    <details class="desplegable">
+      <summary>Desplegable</summary>
+      <p class="nota">Lo que hay dentro.</p>
+    </details>
+    <div class="acciones"><button type="button" class="boton" popovertarget="panel-muestra">Abrir el panel desplegable</button></div>
+    <div id="panel-muestra" class="panel" popover>
+      <h2>Panel desplegable</h2>
+      <p class="nota">Flota arriba a la izquierda; se cierra tocando fuera.</p>
+    </div>
+    <div class="selector varias" role="radiogroup" aria-label="Tema">
+      <label><input type="radio" name="tema" checked> Todas</label>
+      <label><input type="radio" name="tema"> Deporte</label>
+      <label><input type="radio" name="tema"> Aragón</label>
+      <label><input type="radio" name="tema"> Política</label>
+      <label><input type="radio" name="tema"> Economía</label>
+    </div>
+
     <h2>Tiempo</h2>
     <div class="tarjeta">
       <div class="tiempo-ahora">

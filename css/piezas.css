@@ -22,6 +22,8 @@ button:focus-visible, a:focus-visible, .casilla:focus-visible { outline: var(--g
 }
 .cabecera h1 { margin: 0; font-size: var(--tam-xl); font-weight: var(--peso-fuerte); }
 .fecha { margin: 0; color: var(--suave); }
+.cabecera.con-boton { display: flex; align-items: center; gap: var(--esp-3); }
+.cabecera.con-boton .boton.redondo { flex: none; font-size: var(--tam-l); }
 h2 { font-size: var(--tam-l); font-weight: var(--peso-fuerte); margin: var(--esp-5) 0 var(--esp-3); }
 h3 { font-size: var(--tam-m); font-weight: var(--peso-fuerte); margin: var(--esp-4) 0 var(--esp-2); }
 .fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: var(--alto-fila-titulo); }
@@ -242,6 +244,8 @@ a.boton { display: inline-block; text-decoration: none; padding: var(--relleno-b
   color: var(--suave);
 }
 .selector label { flex: 1; text-align: center; padding: var(--relleno-boton); }
+.selector.varias { flex-wrap: wrap; }
+.selector.varias label { flex: 1 0 auto; font-size: var(--tam-s); }
 .selector input, .filtro input { position: absolute; opacity: 0; pointer-events: none; }
 .selector label:has(input:checked), .filtro:has(input:checked) { border-color: var(--acento); color: var(--acento); font-weight: var(--peso-medio); }
 .selector label:has(input:focus-visible), .filtro:has(input:focus-visible) { outline: var(--grosor-foco) solid var(--acento); }
@@ -305,6 +309,54 @@ a.nota { display: inline-block; margin: 0; }
 .tiempo-tramos .nombre, .tiempo-tramos .lluvia { font-size: var(--tam-xs); color: var(--suave); }
 .tiempo-tramos .icono { font-size: var(--tam-xl); line-height: 1; }
 .tiempo-tramos .grados { font-weight: var(--peso-medio); font-variant-numeric: tabular-nums; }
+
+/* --- Mes: la misma rejilla y los mismos días de la semana, en varias filas --- */
+.dias.mes { row-gap: var(--esp-2); }
+.dias.mes .letra { text-align: center; font-size: var(--tam-s); color: var(--suave); }
+.dias.mes .dia-semana { gap: var(--esp-1); padding: 0; }
+.dias.mes .dia-semana .cuantas { margin-top: 0; }
+
+/* --- Desplegable: tarjeta que se abre al tocar su título --- */
+.desplegable {
+  margin-top: var(--esp-4);
+  padding: 0 var(--relleno-tarjeta);
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+.desplegable[open] { padding-bottom: var(--relleno-tarjeta); }
+.desplegable > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--relleno-tarjeta) 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--acento);
+  font-weight: var(--peso-medio);
+}
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary::after { content: "＋"; }
+.desplegable[open] > summary::after { content: "－"; }
+
+/* --- Panel desplegable: flota arriba a la izquierda (atributo popover) --- */
+.panel {
+  position: fixed;
+  inset: calc(var(--tam-boton-redondo) + var(--esp-5)) auto auto var(--esp-3);
+  width: min(var(--ancho-panel), calc(100% - 2 * var(--esp-3)));
+  max-height: calc(100% - var(--hueco-menu));
+  margin: 0;
+  padding: var(--relleno-tarjeta);
+  overflow-y: auto;
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--tarjeta);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+.panel h2 { margin-top: 0; }
+.panel:popover-open { animation: entrar var(--duracion) var(--curva); }
 
 /* --- Panel de detalle (a pantalla completa) --- */
 .dialogo {

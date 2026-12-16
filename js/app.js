@@ -9,9 +9,14 @@ import { pintarPracticas } from './practicas.js';
 import { pintarCorreo } from './correo.js';
 import { actualizarTiempo } from './tiempo.js';
 import { ponerCalendario } from './calendario.js';
+import { iniciarMes, pintarMes, diaElegido } from './mes.js';
+import { pintarNoticias } from './noticias.js';
 import { crear, boton, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
+
+// Inicio y Calendario enseñan las mismas tareas: se repintan juntos.
+const pintarTareas = () => Promise.all([pintarInicio(), pintarMes()]);
 
 // --- Resúmenes y buzón (datos privados de tareas-datos) ---
 
@@ -36,17 +41,18 @@ async function sincronizar() {
   estado.textContent = 'Actualizando…';
   try {
     const resultados = await Promise.allSettled(
-      ['resumen-correo', 'practicas', 'tareas-claude', 'calendario'].map(github.leer),
+      ['resumen-correo', 'practicas', 'tareas-claude', 'calendario', 'noticias'].map(github.leer),
     );
-    const [correo, practicas, buzon, calendario] = resultados;
+    const [correo, practicas, buzon, calendario, noticias] = resultados;
+    pintarNoticias(noticias);
     pintarImportantes(pintarCorreo(correo));
     pintarPracticas(practicas);
     ponerCalendario(calendario);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
     if (buzon.status === 'fulfilled' && !buzon.value.copia) await tareas.importarBuzon(buzon.value.datos);
-    await pintarInicio();
-    // El calendario es opcional: si su archivo falla, no tapa el estado de lo demás.
-    estado.textContent = textoEstado(resultados.filter((r) => r !== calendario || r.status === 'fulfilled'));
+    await pintarTareas();
+    // El calendario y las noticias son opcionales: si su archivo falla, no tapa el estado de lo demás.
+    estado.textContent = textoEstado(resultados.filter((r) => ![calendario, noticias].includes(r) || r.status === 'fulfilled'));
     ultimaSync = Date.now();
   } catch (err) {
     console.error('Sincronizar:', err);
@@ -66,7 +72,7 @@ function iniciarSincronizacion() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     mostrarFecha();
-    pintarInicio();
+    pintarTareas();
     actualizarTiempo();
     if (Date.now() - ultimaSync > 30 * 60 * 1000) sincronizar();
   });
@@ -88,10 +94,10 @@ const PESTANAS = [
     icono: 'M4 5h16a2 2 0 0 1 2 2v.3l-10 6.2L2 7.3V7a2 2 0 0 1 2-2zM22 9.65V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.65l10 6.2z' },
   { vista: 'practicas', nombre: 'Prácticas', sincroniza: true,
     icono: 'M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zM9 7h6V5H9z' },
-  { vista: 'anadir', nombre: 'Añadir',
-    icono: 'M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z' },
-  { vista: 'ajustes', nombre: 'Ajustes',
-    icono: 'M3 6h9v2H3zM18 6h3v2h-3zM15 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM3 16h3v2H3zM12 16h9v2h-9zM9 14a3 3 0 1 1 0 6 3 3 0 0 1 0-6z' },
+  { vista: 'noticias', nombre: 'Noticias', sincroniza: true,
+    icono: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 7v4h10V7zM7 13v2h10v-2zM7 17v1.5h6V17z' },
+  { vista: 'calendario', nombre: 'Calendario', sincroniza: true,
+    icono: 'M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 10v9h14v-9zM7 12h3v3H7z' },
 ];
 
 function cambiarVista(nombre) {
@@ -146,8 +152,9 @@ function registrarServiceWorker() {
 
 mostrarFecha();
 iniciarMenu();
-iniciarInicio(() => cambiarVista('correo'));
-iniciarAnadir(pintarInicio);
+iniciarInicio(() => cambiarVista('correo'), pintarTareas);
+iniciarMes(pintarTareas);
+iniciarAnadir(pintarTareas, diaElegido);
 iniciarAjustes(sincronizar);
 iniciarSincronizacion();
 actualizarTiempo();
