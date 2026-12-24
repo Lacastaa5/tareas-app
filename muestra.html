@@ -151,22 +151,37 @@ respeta los saltos de línea.</p>
 
     <h2>Mes</h2>
     <div class="tarjeta bloque-mes">
-      <div class="semana">
-        <button type="button" class="flecha" aria-label="Mes anterior">‹</button>
-        <div class="dias mes">
-          <span class="letra">L</span><span class="letra">M</span><span class="letra">X</span><span class="letra">J</span><span class="letra">V</span><span class="letra">S</span><span class="letra">D</span>
-          <span></span>
-          <button type="button" class="dia-semana"><span class="numero">1</span><span class="cuantas">1</span></button>
-          <button type="button" class="dia-semana es-hoy"><span class="numero">2</span><span class="cuantas">3</span></button>
-          <button type="button" class="dia-semana" aria-pressed="true"><span class="numero">3</span><span class="cuantas">1</span></button>
-          <button type="button" class="dia-semana"><span class="numero">4</span><span class="cuantas"></span></button>
-          <button type="button" class="dia-semana"><span class="numero">5</span><span class="cuantas"></span></button>
-          <button type="button" class="dia-semana"><span class="numero">6</span><span class="cuantas"></span></button>
-          <button type="button" class="dia-semana"><span class="numero">7</span><span class="cuantas"></span></button>
-        </div>
-        <button type="button" class="flecha" aria-label="Mes siguiente">›</button>
+      <div class="mes">
+        <span class="letra">L</span><span class="letra">M</span><span class="letra">X</span><span class="letra">J</span><span class="letra">V</span><span class="letra">S</span><span class="letra">D</span>
+        <button type="button" class="dia-mes otro-mes"><span class="numero">30</span></button>
+        <button type="button" class="dia-mes"><span class="numero">1</span><span class="ficha-dia asig-1">Uno</span><span class="ficha-dia asig-2">Dos</span></button>
+        <button type="button" class="dia-mes es-hoy"><span class="numero">2</span><span class="ficha-dia asig-3">Tres</span><span class="ficha-dia asig-4 marcado">Cuatro</span></button>
+        <button type="button" class="dia-mes" aria-pressed="true"><span class="numero">3</span><span class="ficha-dia examen">Examen</span></button>
+        <button type="button" class="dia-mes"><span class="numero">4</span><span class="ficha-dia asig-5">Cinco</span></button>
+        <button type="button" class="dia-mes"><span class="numero">5</span><span class="ficha-dia asig-6">Seis</span><span class="ficha-dia asig-7">Siete</span></button>
+        <button type="button" class="dia-mes"><span class="numero">6</span><span class="ficha-dia evento">Evento</span><span class="cuantas">+2</span></button>
       </div>
     </div>
+    <button type="button" class="fila-dia"><span class="cuando">lun, 1 mar</span><span class="ficha-dia asig-1">Uno 4 h</span><span class="ficha-dia asig-2">Dos 3 h</span></button>
+
+    <h2>Asignatura</h2>
+    <ul class="lista">
+      <li class="tarjeta materia asig-3">
+        <span class="titulo">Asignatura</span>
+        <progress class="progreso" max="10" value="4" aria-label="Horas hechas"></progress>
+        <div class="tarjeta-pie"><span class="etiqueta hora">4 h de 10 h</span><span class="etiqueta">Examen en 9 días</span></div>
+        <div class="acciones"><button type="button" class="boton" aria-pressed="true">Hecho</button><button type="button" class="boton">No hecho</button></div>
+        <form class="formulario"><div class="campo">Horas objetivo<div class="contador"><button type="button" class="boton-icono" aria-label="Quitar">−</button><input type="number" value="10" aria-label="Horas"><button type="button" class="boton-icono" aria-label="Sumar">+</button></div></div></form>
+      </li>
+    </ul>
+
+    <h2>Hoja</h2>
+    <div class="hoja">
+      <h3>Así quedaría</h3>
+      <div class="hoja-cuerpo"><ul class="cambios"><li><b>Lun, 1 mar, mañana:</b> de Uno 4 h a Dos 4 h</li></ul></div>
+      <div class="acciones"><button type="button" class="boton principal">Aplicar</button><button type="button" class="boton">Descartar</button></div>
+    </div>
+    <p class="nota">El cronograma y el tirador se ven en la app: Calendario, al tocar un día.</p>
 
     <h2>Desplegables</h2>
     <details class="desplegable">

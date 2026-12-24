@@ -17,11 +17,22 @@
   --info: #0b6e80;
   --info-suave: #e1f6f8;
 
+  /* Asignaturas del plan de estudio */
+  --asig-1: #6a35d9;
+  --asig-2: #1668c7;
+  --asig-3: #0b8457;
+  --asig-4: #b8359b;
+  --asig-5: #c05a12;
+  --asig-6: #0b7f95;
+  --asig-7: #8a7112;
+  --intensidad-asig: 20%;
+
   /* Letra del sistema, pocos tamaños */
   --letra: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --peso-normal: 400;
   --peso-medio: 600;
   --peso-fuerte: 700;
+  --tam-xxs: 0.625rem;
   --tam-xs: 0.75rem;
   --tam-s: 0.85rem;
   --tam-m: 1rem;
@@ -57,12 +68,19 @@
   --tam-punto: 0.6rem;
   --ancho-flecha: 1.25rem;
   --ancho-panel: 22rem;
+  --alto-hora: 3.5rem;
+  --ancho-horas: 3rem;
+  --alto-tirador: 1.75rem;
+  --alto-dia-mes: 5.5rem;
+  --alto-hoja: 38dvh;
   --alto-cuenta: 1rem;
   --alto-fila-titulo: 2.5rem;
 
   /* Bordes, radios y sombras */
   --grosor: 1px;
   --grosor-foco: 2px;
+  --grosor-marca: 4px;
+  --radio-s: 5px;
   --radio: 14px;
   --radio-tarjeta: 22px;
   --radio-pildora: 999px;
@@ -96,6 +114,14 @@
     --peligro-suave: #3d1e27;
     --info: #7fdae7;
     --info-suave: #153238;
+    --asig-1: #a987ff;
+    --asig-2: #6cb0ff;
+    --asig-3: #4fd19c;
+    --asig-4: #f08ad8;
+    --asig-5: #ffa365;
+    --asig-6: #57cfe4;
+    --asig-7: #dcc255;
+    --intensidad-asig: 28%;
     --sombra: 0 4px 18px rgb(0 0 0 / 0.3);
     --sombra-menu: 0 -6px 24px rgb(0 0 0 / 0.35);
   }

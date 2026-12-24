@@ -11,12 +11,27 @@ import { actualizarTiempo } from './tiempo.js';
 import { ponerCalendario } from './calendario.js';
 import { iniciarMes, pintarMes, diaElegido } from './mes.js';
 import { pintarNoticias } from './noticias.js';
+import * as estudio from './estudio.js';
+import { iniciarEstudio, pintarEstudio } from './plan.js';
+import { iniciarDia, abrirDia, repintarDia } from './dia.js';
 import { crear, boton, mayuscula } from './formato.js';
 
 const madrid = { timeZone: 'Europe/Madrid' };
 
-// Inicio y Calendario enseñan las mismas tareas: se repintan juntos.
-const pintarTareas = () => Promise.all([pintarInicio(), pintarMes()]);
+// Inicio, Calendario y el día abierto enseñan las mismas tareas y el mismo plan: se repintan juntos.
+const pintarTareas = () => Promise.all([pintarInicio(), pintarMes(), pintarEstudio(), repintarDia()]);
+
+// El plan de estudio se lee de GitHub una sola vez; desde entonces manda el del móvil.
+// Es opcional: si el archivo no está, la app funciona igual.
+async function traerPlan() {
+  if (estudio.hay()) return;
+  try {
+    const { datos, ejemplo } = await github.leer('plan-estudio');
+    if (!ejemplo) await estudio.importar(datos);
+  } catch (err) {
+    console.info('Plan de estudio:', err.message);
+  }
+}
 
 // --- Resúmenes y buzón (datos privados de tareas-datos) ---
 
@@ -50,6 +65,7 @@ async function sincronizar() {
     ponerCalendario(calendario);
     // Solo se importa del buzón recién leído (la copia ya se importó cuando se leyó).
     if (buzon.status === 'fulfilled' && !buzon.value.copia) await tareas.importarBuzon(buzon.value.datos);
+    await traerPlan();
     await pintarTareas();
     // El calendario y las noticias son opcionales: si su archivo falla, no tapa el estado de lo demás.
     estado.textContent = textoEstado(resultados.filter((r) => ![calendario, noticias].includes(r) || r.status === 'fulfilled'));
@@ -152,6 +168,10 @@ function registrarServiceWorker() {
 
 mostrarFecha();
 iniciarMenu();
+await estudio.cargar();
+iniciarEstudio(pintarTareas, abrirDia);
+iniciarDia(pintarTareas);
+pintarEstudio();
 iniciarInicio(() => cambiarVista('correo'), pintarTareas);
 iniciarMes(pintarTareas);
 iniciarAnadir(pintarTareas, diaElegido);

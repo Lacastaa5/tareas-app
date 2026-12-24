@@ -16,8 +16,10 @@ main { flex: 1; padding: 0 var(--esp-4) var(--hueco-menu); }
 #zona-practicas, #tema-noticias { margin-bottom: var(--esp-3); }
 
 /* Calendario */
-.bloque-mes { margin-top: var(--esp-3); padding-left: var(--esp-2); padding-right: var(--esp-2); }
+.bloque-mes { margin: var(--esp-3) calc(-1 * var(--esp-3)) 0; padding: var(--esp-1); }
 .bloque-mes .fila-titulo { padding: 0 var(--esp-2); margin-bottom: var(--esp-2); }
+.bloque-mes .fila-titulo h2 { flex: 1; margin: 0; }
+.avisos > .tarjeta { margin: var(--esp-3) 0; }
 
 .bloque-semana { margin-top: var(--esp-5); padding-left: var(--esp-2); padding-right: var(--esp-2); }
 .bloque-semana .fila-titulo { padding: 0 var(--esp-2); }

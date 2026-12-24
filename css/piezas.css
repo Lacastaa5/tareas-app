@@ -28,6 +28,10 @@ h2 { font-size: var(--tam-l); font-weight: var(--peso-fuerte); margin: var(--esp
 h3 { font-size: var(--tam-m); font-weight: var(--peso-fuerte); margin: var(--esp-4) 0 var(--esp-2); }
 .fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: var(--alto-fila-titulo); }
 .fila-titulo h2 { margin-top: var(--esp-4); }
+/* Se queda arriba al desplazar un panel de detalle (compensa su relleno). */
+.fila-titulo.fija { position: sticky; top: calc(-1 * var(--esp-4)); z-index: 2; background: var(--fondo); }
+.fila-titulo.fija h2 { flex: 1; margin: 0; font-size: var(--tam-m); text-align: center; }
+.fila-titulo.fija .flecha { width: var(--tam-boton-redondo); height: var(--tam-boton-redondo); }
 .nota { color: var(--suave); font-size: var(--tam-s); margin: 0 0 var(--esp-2); }
 .vacio {
   color: var(--suave);
@@ -122,6 +126,8 @@ a.boton { display: inline-block; text-decoration: none; padding: var(--relleno-b
   box-shadow: var(--sombra);
 }
 .tarjeta h2 { margin: 0; }
+.tarjeta > h3:first-child { margin-top: 0; }
+.tarjeta .aviso, .hoja .aviso { margin: 0 0 var(--esp-2); font-size: var(--tam-s); }
 .tarjeta.hueca { padding: 0; }
 .tarjeta .titulo { overflow-wrap: anywhere; }
 .tarjeta-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); }
@@ -310,11 +316,172 @@ a.nota { display: inline-block; margin: 0; }
 .tiempo-tramos .icono { font-size: var(--tam-xl); line-height: 1; }
 .tiempo-tramos .grados { font-weight: var(--peso-medio); font-variant-numeric: tabular-nums; }
 
-/* --- Mes: la misma rejilla y los mismos días de la semana, en varias filas --- */
-.dias.mes { row-gap: var(--esp-2); }
-.dias.mes .letra { text-align: center; font-size: var(--tam-s); color: var(--suave); }
-.dias.mes .dia-semana { gap: var(--esp-1); padding: 0; }
-.dias.mes .dia-semana .cuantas { margin-top: 0; }
+/* --- Color de asignatura: la clase asig-N pone el color y cada pieza lo usa --- */
+.asig-1 { --asig: var(--asig-1); }
+.asig-2 { --asig: var(--asig-2); }
+.asig-3 { --asig: var(--asig-3); }
+.asig-4 { --asig: var(--asig-4); }
+.asig-5 { --asig: var(--asig-5); }
+.asig-6 { --asig: var(--asig-6); }
+.asig-7 { --asig: var(--asig-7); }
+[class*="asig-"] { --asig-suave: color-mix(in srgb, var(--asig) var(--intensidad-asig), var(--tarjeta)); }
+.tarjeta.materia { border-left: var(--grosor-marca) solid var(--asig); }
+.tarjeta.materia > .titulo { display: block; margin-bottom: var(--esp-2); font-weight: var(--peso-medio); }
+.tarjeta.materia .etiqueta { background: var(--gris); }
+.tarjeta.materia .etiqueta.atrasada { background: var(--peligro-suave); }
+.tarjeta.materia .etiqueta.nueva { background: var(--info-suave); margin-left: 0; }
+.tarjeta.materia .acciones { margin-bottom: 0; }
+.tarjeta.materia .formulario { margin: var(--esp-3) 0 0; align-items: end; }
+.boton[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-medio); font-weight: var(--peso-medio); }
+.progreso { display: block; width: 100%; margin: var(--esp-2) 0; accent-color: var(--asig, var(--acento)); }
+
+/* Contador: − número + */
+.contador { display: flex; align-items: center; gap: var(--esp-2); }
+.formulario .contador input { flex: 1; min-width: 0; text-align: center; }
+.contador .boton-icono { background: var(--acento-medio); color: var(--texto); font-size: var(--tam-l); }
+
+/* Ficha del día: bloque pequeño de color con una palabra. */
+.ficha-dia {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  padding: 0 var(--esp-1);
+  border-left: var(--grosor-foco) solid var(--asig, var(--suave));
+  border-radius: var(--radio-s);
+  background: var(--asig-suave, var(--gris));
+  color: var(--texto);
+  font-size: var(--tam-xxs);
+  line-height: 1.6;
+  text-align: left;
+  white-space: nowrap;
+}
+.ficha-dia.examen { border-color: transparent; background: var(--peligro); color: var(--fondo); font-weight: var(--peso-fuerte); }
+.ficha-dia.marcado { opacity: var(--opacidad-apagado); }
+
+/* --- Mes: casillas con las fichas de cada día --- */
+.mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.mes .letra { text-align: center; font-size: var(--tam-s); color: var(--suave); }
+.dia-mes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--grosor-foco);
+  min-width: 0;
+  min-height: var(--alto-dia-mes);
+  padding: var(--grosor-foco);
+  border: 0 solid var(--borde);
+  border-top-width: var(--grosor);
+  border-left-width: var(--grosor);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+}
+.dia-mes:nth-child(7n + 1) { border-left-width: 0; }
+.dia-mes .numero { align-self: center; min-width: var(--tam-casilla); border-radius: var(--radio-pildora); font-size: var(--tam-xs); line-height: var(--tam-casilla); }
+.dia-mes .cuantas { font-size: var(--tam-xxs); color: var(--suave); }
+.dia-mes.otro-mes { opacity: var(--opacidad-apagado); }
+.dia-mes[aria-pressed="true"] { background: var(--acento-suave); }
+.dia-mes.es-hoy .numero { background: var(--degradado); color: var(--sobre-acento); font-weight: var(--peso-fuerte); }
+
+/* Fila de un día con sus fichas (plan completo). */
+.fila-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1);
+  width: 100%;
+  padding: var(--esp-2) 0;
+  border: 0;
+  border-top: var(--grosor) solid var(--borde);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+.fila-dia .cuando { width: 28%; }
+.fila-dia .ficha-dia { font-size: var(--tam-xs); }
+
+/* --- Cronograma: las 24 horas de un día --- */
+.cronograma { position: relative; height: calc(24 * var(--alto-hora)); margin: var(--esp-4) 0; }
+.hora-linea {
+  scroll-margin-top: var(--tam-boton-redondo);
+  position: absolute;
+  inset: calc(var(--desde) * var(--alto-hora)) 0 auto 0;
+  border-top: var(--grosor) solid var(--borde);
+  color: var(--suave);
+  font-size: var(--tam-xs);
+}
+.tramo {
+  --ancho: calc((100% - var(--ancho-horas)) / var(--columnas));
+  position: absolute;
+  top: calc(var(--desde) * var(--alto-hora));
+  left: calc(var(--ancho-horas) + var(--columna) * var(--ancho));
+  width: calc(var(--ancho) - var(--grosor-foco));
+  height: calc(var(--dura) * var(--alto-hora) - var(--grosor-foco));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--esp-1) var(--esp-2);
+  border-left: var(--grosor-marca) solid var(--asig, var(--acento));
+  border-radius: var(--radio-s);
+  background: var(--asig-suave, var(--acento-suave));
+  font-size: var(--tam-s);
+}
+.tramo .titulo { font-weight: var(--peso-medio); }
+.tramo-detalle { font-size: var(--tam-xs); color: var(--suave); }
+.tramo-horas { font-variant-numeric: tabular-nums; }
+.tramo.examen { border-color: transparent; background: var(--peligro); color: var(--fondo); }
+.tramo.examen .tramo-detalle { color: inherit; }
+.tramo.descanso { border-color: var(--borde); background: var(--gris); color: var(--suave); }
+.tramo.marcado, .tramo.hecha { opacity: var(--opacidad-apagado); }
+.tramo.materia { padding: 0; }
+.tramo.arrastrando { z-index: 1; box-shadow: var(--sombra); outline: var(--grosor-foco) solid var(--asig); }
+.tramo-boton {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 0;
+  padding: var(--esp-1) var(--esp-2);
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+/* Borde de abajo para arrastrar; touch-action evita que el gesto mueva la página. */
+.tirador {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--alto-tirador);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.tirador::before { content: ""; width: var(--tam-circulo); height: var(--grosor-marca); border-radius: var(--radio-pildora); background: var(--asig); }
+.ahora { position: absolute; inset: calc(var(--desde) * var(--alto-hora)) 0 auto var(--ancho-horas); border-top: var(--grosor-foco) solid var(--peligro); pointer-events: none; }
+
+/* Hoja: se queda pegada abajo mientras se mira lo de detrás. */
+.hoja {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--esp-1) var(--relleno-tarjeta);
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra-menu);
+}
+.hoja h3 { margin: var(--esp-2) 0; }
+.hoja-cuerpo { max-height: var(--alto-hoja); overflow-y: auto; }
+.hoja .formulario { margin-bottom: var(--esp-2); }
+.cambios { margin: 0 0 var(--esp-2); padding-left: var(--esp-4); font-size: var(--tam-s); }
+.cambios li { margin-bottom: var(--esp-1); }
 
 /* --- Desplegable: tarjeta que se abre al tocar su título --- */
 .desplegable {

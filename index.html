@@ -55,6 +55,24 @@
         <a class="nota" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Datos: Open-Meteo.com</a>
       </div>
 
+      <div id="estudio-inicio" hidden>
+        <h2>Estudio de hoy</h2>
+        <p id="cuenta-examen" class="nota"></p>
+        <div id="avisos-estudio" class="avisos"></div>
+        <ul id="bloques-hoy" class="lista"></ul>
+        <p id="vacio-estudio" class="vacio" hidden>Hoy no hay estudio en el plan.</p>
+        <details class="desplegable">
+          <summary>Apuntar horas fuera del plan</summary>
+          <form id="form-extra" class="formulario" autocomplete="off">
+            <label class="campo ancho">Asignatura <select id="asignatura-extra" required></select></label>
+            <label class="campo">Horas <input id="horas-extra" type="number" min="0.5" max="16" step="0.5" required></label>
+            <label class="campo">Día <input id="fecha-extra" type="date" required></label>
+            <button type="submit" class="boton principal">Apuntar</button>
+          </form>
+          <ul id="lista-extra" class="lista"></ul>
+        </details>
+      </div>
+
       <h2>Correos importantes</h2>
       <ul id="lista-importantes" class="lista"></ul>
       <p id="vacio-importantes" class="vacio" hidden></p>
@@ -115,16 +133,18 @@
     </section>
 
     <section id="vista-calendario" class="vista" hidden>
+      <div class="fila-titulo">
+        <h2>Calendario</h2>
+        <button id="abrir-examenes" type="button" class="boton suave" hidden></button>
+      </div>
       <div class="tarjeta bloque-mes">
         <div class="fila-titulo">
           <h2 id="titulo-mes"></h2>
-          <button id="mes-hoy" type="button" class="boton enlace" hidden>Volver a hoy</button>
+          <button id="mes-hoy" type="button" class="boton enlace" hidden>Hoy</button>
+          <button id="mes-antes" type="button" class="boton-icono" aria-label="Mes anterior">‹</button>
+          <button id="mes-despues" type="button" class="boton-icono" aria-label="Mes siguiente">›</button>
         </div>
-        <div class="semana">
-          <button id="mes-antes" type="button" class="flecha" aria-label="Mes anterior">‹</button>
-          <div id="dias-mes" class="dias mes"></div>
-          <button id="mes-despues" type="button" class="flecha" aria-label="Mes siguiente">›</button>
-        </div>
+        <div id="dias-mes" class="mes"></div>
       </div>
       <h3 id="titulo-dia-mes">Hoy</h3>
       <ul id="lista-dia-mes" class="lista"></ul>
@@ -150,6 +170,35 @@
       </details>
     </section>
   </main>
+
+  <!-- Exámenes: se abre con el botón de arriba a la derecha del Calendario -->
+  <dialog id="panel-examenes" class="dialogo">
+    <button id="cerrar-examenes" type="button" class="boton redondo" aria-label="Volver">‹</button>
+    <h2 id="titulo-examenes" class="titulo"></h2>
+    <div class="tarjeta">
+      <span id="total-horas" class="titulo"></span>
+      <progress id="total-progreso" class="progreso" aria-label="Horas hechas en total"></progress>
+      <p id="total-detalle" class="nota"></p>
+    </div>
+    <div id="avisos-plan" class="avisos"></div>
+    <h3>Asignaturas</h3>
+    <ul id="lista-asignaturas" class="lista"></ul>
+    <details class="desplegable">
+      <summary>Plan completo por tramos</summary>
+      <div id="lista-tramos"></div>
+    </details>
+    <details class="desplegable">
+      <summary>Ajustes del plan</summary>
+      <form id="form-plan" class="formulario">
+        <label class="campo ancho">Máximo de horas al día <input id="max-horas" type="number" min="1" max="16" step="0.5" required></label>
+      </form>
+      <label class="filtro"><input id="usar-descansos" type="checkbox"> Usar los descansos para recuperar horas</label>
+    </details>
+    <div class="acciones">
+      <button id="deshacer-plan" type="button" class="boton">Deshacer el último cambio</button>
+      <button id="plan-original" type="button" class="boton">Volver al plan original</button>
+    </div>
+  </dialog>
 
   <dialog id="dialogo" class="dialogo">
     <button id="cerrar-dialogo" type="button" class="boton redondo" aria-label="Volver">‹</button>

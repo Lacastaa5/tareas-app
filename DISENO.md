@@ -12,12 +12,12 @@ Para verlo todo junto: abrir `muestra.html` (en local, `http://localhost:8080/mu
 |---|---|---|
 | Cabecera | Título de la app y fecha | `header.cabecera` con `h1` y `p.fecha`; `con-boton` para un `.boton.redondo` a la izquierda |
 | Títulos | Secciones y subsecciones | `h2`, `h3` |
-| Fila de título | Título con un botón o filtro a la derecha | `div.fila-titulo` |
+| Fila de título | Título con un botón o filtro a la derecha | `div.fila-titulo`; `fija` la deja arriba al desplazar un panel de detalle |
 | Nota | Texto secundario o de estado | `p.nota` |
 | Vacío | «No hay nada» | `p.vacio` |
 | Texto largo | Respetar saltos de línea | `.texto-largo` |
 | Aviso | Algo ha ido mal | `.aviso` |
-| Botón | Acción secundaria (píldora con borde) | `button.boton` o `a.boton`; `disabled` lo apaga |
+| Botón | Acción secundaria (píldora con borde) | `button.boton` o `a.boton`; `disabled` lo apaga; `aria-pressed="true"` lo marca |
 | Botón principal | La acción importante de la pantalla | `.boton.principal` |
 | Botón suave | Acción destacada dentro de una tarjeta | `.boton.suave` |
 | Botón enlace | Acción discreta junto a un título | `.boton.enlace` |
@@ -42,7 +42,17 @@ Para verlo todo junto: abrir `muestra.html` (en local, `http://localhost:8080/mu
 | Filtro | Píldora que se activa y desactiva | `label.filtro` con `input type="checkbox"` |
 | Semana | Siete días en círculo con flechas | `.semana` con `.flecha` y `.dias` > `button.dia-semana` (`.letra`, `.numero`, `.cuantas`; `es-hoy`, `aria-pressed`) |
 | Tiempo | Tiempo de ahora y por tramos, dentro de una tarjeta | `.tiempo-ahora` (`.tiempo-icono`, `.tiempo-grados`, `.tiempo-datos`) y `ul.tiempo-tramos` con `.nombre`, `.icono`, `.grados`, `.lluvia`; `a.nota` para la fuente |
-| Mes | Todos los días de un mes en rejilla, con los días de la Semana | `.semana` con `.flecha` y `.dias.mes`: siete `span.letra`, `span` vacíos hasta el día 1 y `button.dia-semana` sin `.letra` (ver `js/mes.js`) |
+| Mes | Semanas completas en casillas, con lo de cada día | `div.mes`: siete `span.letra` y `button.dia-mes` (`.numero`, `.ficha-dia`, `.cuantas` para «+2»; `es-hoy`, `otro-mes`, `aria-pressed`) |
+| Color de asignatura | Un color por asignatura (1 a 7) | clase `asig-N` junto a la pieza: `.ficha-dia`, `.tramo.materia`, `.tarjeta.materia` |
+| Ficha del día | Bloque pequeño de color con una palabra | `span.ficha-dia` (+ `asig-N`, `examen` o `marcado`) |
+| Fila de día | Fecha y fichas en una línea que se toca | `button.fila-dia` con `.cuando` y `.ficha-dia` |
+| Tarjeta de asignatura | Tarjeta con borde de color | `li.tarjeta.materia.asig-N` |
+| Progreso | Horas hechas sobre el total | `progress.progreso` |
+| Contador | − número + | `div.contador` con dos `.boton-icono` y un `input` |
+| Cronograma | Las 24 horas de un día | `div.cronograma` con `.hora-linea`, `.tramo` (+ `materia asig-N`, `examen`, `evento`, `descanso`, `marcado`) y `.ahora`; la posición son variables CSS puestas desde JS (`js/dia.js`) |
+| Tirador | Borde que se arrastra para alargar o acortar un tramo | `button.tirador` dentro de `.tramo` |
+| Hoja | Opciones pegadas abajo sin tapar lo de detrás | `div.hoja` con `.hoja-cuerpo` y `.acciones` |
+| Cambios | Lista de lo que cambiaría | `ul.cambios` |
 | Desplegable | Tarjeta que se abre al tocar su título | `details.desplegable` con `summary` |
 | Panel desplegable | Menú flotante arriba a la izquierda | `div.panel` con `id` y `popover`; lo abre un botón con `popovertarget` |
 | Panel de detalle | Pantalla completa encima de la actual | `dialog.dialogo`; en la app, `mostrarDialogo(nodos)` de `js/dialogo.js` |
