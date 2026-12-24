@@ -144,6 +144,12 @@ function tarjetaPropuesta(p) {
     si.addEventListener('click', () => hacer(estudio.aplicar({ bloques: p.bloques })));
     acciones.append(si);
   }
+  // Horas apuntadas de más: también se pueden sumar al total y dejar el plan como está.
+  if (estudio.haySobrantes()) {
+    const total = boton('boton', 'Sumar al total');
+    total.addEventListener('click', () => hacer(estudio.sumarSobrantes()));
+    acciones.append(total);
+  }
   const no = boton('boton', p.cambios.length ? 'Rechazar' : 'Entendido');
   no.addEventListener('click', () => hacer(estudio.rechazar()));
   acciones.append(no);
@@ -160,6 +166,10 @@ function pintarAvisos() {
 }
 
 // --- Inicio ---
+
+function proponerDestino() {
+  $('form-extra').elements['destino-extra'].value = estudio.esDescanso($('fecha-extra').value) ? 'total' : 'plan';
+}
 
 function pintarHoy(hoy) {
   const plan = estudio.plan();
@@ -178,12 +188,15 @@ function pintarHoy(hoy) {
 
   const select = $('asignatura-extra');
   if (!select.options.length) select.replaceChildren(...plan.asignaturas.map((a) => new Option(a.nombre, a.id)));
-  if (!$('fecha-extra').value) $('fecha-extra').value = hoy;
+  if (!$('fecha-extra').value) {
+    $('fecha-extra').value = hoy;
+    proponerDestino();
+  }
   const extras = estudio.apuntes().filter((x) => !x.bloque);
   $('lista-extra').replaceChildren(...extras.map((x) => {
     const li = crear('li', 'tarjeta fila');
     const cuerpo = crear('div', 'tarjeta-cuerpo');
-    cuerpo.append(crear('span', 'titulo', nombre(x.asignatura)), crear('span', 'cuando', `${textoDia(x.fecha)} · ${textoHoras(x.horas)}`));
+    cuerpo.append(crear('span', 'titulo', nombre(x.asignatura)), crear('span', 'cuando', `${textoDia(x.fecha)} · ${textoHoras(x.horas)}${x.sumada ? ' · sumadas al total' : ''}`));
     const quitar = boton('boton-icono', '✕', 'Borrar');
     quitar.addEventListener('click', () => {
       if (confirm(`¿Borrar ${textoHoras(x.horas)} de ${nombre(x.asignatura)}?`)) hacer(estudio.borrarApunte(x.id));
@@ -200,12 +213,13 @@ const suma = (lista, f) => lista.reduce((t, x) => t + f(x), 0);
 function pintarTotal(resumen) {
   const { asignaturas } = estudio.plan();
   const r = [...resumen.values()];
-  const objetivo = suma(asignaturas, (a) => a.objetivo_h);
+  const objetivo = suma(r, (x) => x.objetivo);
+  const sumadas = suma(r, (x) => x.sumadas);
   const hechas = suma(r, (x) => x.hechas);
   $('total-horas').textContent = `${textoHoras(hechas)} hechas de ${textoHoras(objetivo)}`;
   $('total-progreso').max = objetivo;
   $('total-progreso').value = Math.min(hechas, objetivo);
-  $('total-detalle').textContent = `Faltan ${textoHoras(suma(r, (x) => (x.cerrada ? 0 : x.faltan)))} · ${textoHoras(suma(r, (x) => x.planificadas))} puestas en el plan`;
+  $('total-detalle').textContent = `Faltan ${textoHoras(suma(r, (x) => (x.cerrada ? 0 : x.faltan)))} · ${textoHoras(suma(r, (x) => x.planificadas))} puestas en el plan${sumadas ? ` · ${textoHoras(sumadas)} sumadas por tu cuenta` : ''}`;
   // El periodo se llama como el mes del último examen: «Enero 2027».
   const ultimo = asignaturas.map(diaExamen).sort().at(-1);
   const [mes, ano] = [{ month: 'long' }, { year: 'numeric' }].map((o) => new Date(`${ultimo}T12:00:00`).toLocaleDateString('es-ES', o));
@@ -215,16 +229,17 @@ function pintarTotal(resumen) {
 function tarjetaAsignatura(a, r, hoy) {
   const li = crear('li', `tarjeta materia ${estudio.color(a.id)}`);
   const barra = crear('progress', 'progreso');
-  barra.max = a.objetivo_h;
-  barra.value = Math.min(r.hechas, a.objetivo_h);
+  barra.max = r.objetivo;
+  barra.value = Math.min(r.hechas, r.objetivo);
   barra.setAttribute('aria-label', 'Horas hechas');
   const pie = crear('div', 'tarjeta-pie');
   const dias = diasEntre(hoy, diaExamen(a));
   pie.append(
-    crear('span', 'etiqueta hora', `${textoHoras(r.hechas)} de ${textoHoras(a.objetivo_h)}`),
+    crear('span', 'etiqueta hora', `${textoHoras(r.hechas)} de ${textoHoras(r.objetivo)}`),
     crear('span', 'etiqueta propia', `Faltan ${textoHoras(r.faltan)}`),
     crear('span', 'etiqueta', dias < 0 ? 'Examen hecho' : `Examen ${textoFaltanDias(dias)}`),
   );
+  if (r.sumadas) pie.append(crear('span', 'etiqueta nueva', `${textoHoras(r.sumadas)} sumadas`));
   if (r.desfase > 0) pie.append(crear('span', 'etiqueta atrasada', `${textoHoras(r.desfase)} sin sitio en el plan`));
   if (r.desfase < 0) pie.append(crear('span', 'etiqueta nueva', `${textoHoras(-r.desfase)} de más en el plan`));
   li.append(crear('span', 'titulo', a.nombre), barra, pie);
@@ -312,9 +327,11 @@ export function iniciarEstudio(repintar, verDia) {
   abrirDia = verDia;
   $('form-extra').addEventListener('submit', (e) => {
     e.preventDefault();
-    hacer(estudio.apuntarExtra($('asignatura-extra').value, Number($('horas-extra').value), $('fecha-extra').value));
+    hacer(estudio.apuntarExtra($('asignatura-extra').value, Number($('horas-extra').value), $('fecha-extra').value, $('form-extra').elements['destino-extra'].value === 'total'));
     $('horas-extra').value = '';
   });
+  // En un descanso se propone sumar al total; el resto de días, contarlas en el plan.
+  $('fecha-extra').addEventListener('change', proponerDestino);
   $('abrir-examenes').addEventListener('click', () => $('panel-examenes').showModal());
   $('cerrar-examenes').addEventListener('click', () => $('panel-examenes').close());
   $('form-plan').addEventListener('submit', (e) => e.preventDefault());

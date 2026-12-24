@@ -4,6 +4,9 @@
 // Bloque: { id, fecha, franja: 'M'|'T'|'N', asignatura, horas, tipo, nota? }.
 // Apunte (horas reales): { id, fecha, asignatura, horas, bloque?, estado? }. Un bloque con apunte está "marcado".
 
+// Horas sumadas al total (estudio voluntario, no cambia el resto del plan): el bloque lleva "extra" y el apunte
+// "sumada". Suben el objetivo mientras cuentan; un bloque extra que no se hace deja de contar y no crea deuda.
+
 import { sumarDias } from './tareas.js';
 
 export const ORDEN_FRANJA = { M: 0, T: 1, N: 2 };
@@ -26,16 +29,20 @@ export function antesDelExamen(a, fecha, franja) {
 
 export const marcados = (apuntes) => new Set(apuntes.map((a) => a.bloque).filter(Boolean));
 
-// Por asignatura: { hechas, faltan, planificadas, desfase, cerrada }. Desfase positivo = voy retrasado.
+// Por asignatura: { objetivo, sumadas, hechas, faltan, planificadas, desfase, cerrada }. objetivo incluye las sumadas. Desfase positivo = voy retrasado.
 export function resumir(plan, apuntes, hoy) {
   const ya = marcados(apuntes);
   return new Map(plan.asignaturas.map((a) => {
     const hechas = sumar(apuntes.filter((x) => x.asignatura === a.id));
-    const faltan = Math.max(0, a.objetivo_h - hechas);
-    const planificadas = sumar(plan.bloques.filter((b) => b.asignatura === a.id && b.fecha >= hoy
-      && !ya.has(b.id) && antesDelExamen(a, b.fecha, b.franja)));
+    const futuros = plan.bloques.filter((b) => b.asignatura === a.id && b.fecha >= hoy
+      && !ya.has(b.id) && antesDelExamen(a, b.fecha, b.franja));
+    const sumadas = apuntes.reduce((t, x) => t + (x.asignatura === a.id ? x.sumada || 0 : 0), 0)
+      + futuros.reduce((t, b) => t + (b.extra || 0), 0);
+    const objetivo = a.objetivo_h + sumadas;
+    const faltan = Math.max(0, objetivo - hechas);
+    const planificadas = sumar(futuros);
     const cerrada = hoy >= diaExamen(a);
-    return [a.id, { hechas, faltan, planificadas, desfase: cerrada ? 0 : faltan - planificadas, cerrada }];
+    return [a.id, { objetivo, sumadas, hechas, faltan, planificadas, desfase: cerrada ? 0 : faltan - planificadas, cerrada }];
   }));
 }
 
@@ -53,7 +60,7 @@ export function proponer(plan, apuntes, hoy, fijos = new Set(), diasFijos = new 
   const primero = plan.bloques.reduce((min, b) => (b.fecha < min ? b.fecha : min), '9999');
   const desde = primero > manana && primero !== '9999' ? primero : manana;
 
-  const tocable = (b) => movible(b) && b.fecha >= manana && !ya.has(b.id) && !fijos.has(b.id);
+  const tocable = (b) => movible(b) && !b.extra && b.fecha >= manana && !ya.has(b.id) && !fijos.has(b.id);
   const quitar = (b, horas) => {
     b.horas -= horas;
     if (b.horas <= 0) bloques = bloques.filter((x) => x !== b);
@@ -146,6 +153,25 @@ export function proponer(plan, apuntes, hoy, fijos = new Set(), diasFijos = new 
     if (quedan > 0) faltan.push({ asignatura: id, horas: quedan });
   }
   return { bloques: ordenarBloques(bloques), faltan, sobran };
+}
+
+// Convierte en "extra" las horas de más que añade un borrador respecto al plan guardado.
+// Devuelve los bloques, o null si el borrador no añade horas de más a ninguna asignatura.
+export function sumarAlTotal(plan, bloques, apuntes, hoy) {
+  const antes = new Map(plan.bloques.map((b) => [b.id, b]));
+  const estado = resumir({ ...plan, bloques }, apuntes, hoy);
+  const total = (lista, id) => sumar(lista.filter((b) => b.asignatura === id));
+  const demas = new Map([...estado].map(([id, e]) =>
+    [id, Math.max(0, Math.min(total(bloques, id) - total(plan.bloques, id), -e.desfase))]));
+  if (![...demas.values()].some((h) => h > 0)) return null;
+  return bloques.map((b) => {
+    const viejo = antes.get(b.id);
+    const ganadas = b.horas - (viejo?.asignatura === b.asignatura ? viejo.horas : 0);
+    const n = Math.min(Math.max(0, ganadas), demas.get(b.asignatura));
+    if (n <= 0) return b;
+    demas.set(b.asignatura, demas.get(b.asignatura) - n);
+    return { ...b, extra: (b.extra || 0) + n };
+  });
 }
 
 // Franjas que cambian entre dos planes: [{ fecha, franja, antes: [bloques], despues: [bloques] }].

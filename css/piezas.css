@@ -237,7 +237,7 @@ a.boton { display: inline-block; text-decoration: none; padding: var(--relleno-b
   color: var(--suave);
 }
 .formulario .campo.ancho { flex-basis: 100%; }
-.formulario .campo input, .formulario .campo select { width: 100%; min-width: 0; font-size: var(--tam-m); }
+.formulario .campo input:not([type="radio"]), .formulario .campo select { width: 100%; min-width: 0; font-size: var(--tam-m); }
 .formulario .nota { margin: 0; }
 .area-texto { width: 100%; resize: vertical; }
 

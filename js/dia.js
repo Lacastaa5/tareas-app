@@ -119,8 +119,31 @@ function crearTramo(x, clase) {
 
 // --- Cambios en borrador ---
 
-const propuesta = () => borrador
-  && estudio.reajustar({ ...estudio.plan(), bloques: borrador.bloques }, borrador.fijos, borrador.diasFijos);
+// Si el borrador añade horas de más hay dos modos: 'sumar' (suben el total y el plan queda igual) o
+// 'cambiar' (se quitan de otros días). Mientras no se elija: sumar en un descanso y cambiar en los demás días.
+function propuesta() {
+  if (!borrador) return null;
+  const sumados = estudio.sumarAlTotal(borrador.bloques);
+  const enDescanso = borrador.bloques.some((b) => borrador.fijos.has(b.id) && estudio.esDescanso(b.fecha, b.franja));
+  const modo = sumados ? borrador.modo || (enDescanso ? 'sumar' : 'cambiar') : null;
+  const bloques = modo === 'sumar' ? sumados : borrador.bloques;
+  return { ...estudio.reajustar({ ...estudio.plan(), bloques }, borrador.fijos, borrador.diasFijos), modo };
+}
+
+function selectorModo(modo) {
+  const caja = crear('div', 'selector varias');
+  caja.setAttribute('role', 'radiogroup');
+  caja.setAttribute('aria-label', 'Qué hacer con las horas de más');
+  caja.append(...[['sumar', 'Sumar al total'], ['cambiar', 'Cambiar el plan']].map(([valor, texto]) => {
+    const opcion = crear('label');
+    const radio = crear('input');
+    Object.assign(radio, { type: 'radio', name: 'modo-horas', value: valor, checked: valor === modo });
+    radio.addEventListener('change', () => { borrador.modo = valor; pintar(); });
+    opcion.append(radio, ` ${texto}`);
+    return opcion;
+  }));
+  return caja;
+}
 
 // Anota un cambio (bloque con sus campos nuevos; horas 0 = quitarlo) y vuelve a calcular.
 async function cambiar(bloque, campos) {
@@ -132,6 +155,11 @@ async function cambiar(bloque, campos) {
   }
   // Solo cambia de hora dentro del día: el reparto sigue igual y se guarda sin preguntar.
   const guardado = estudio.plan().bloques.some((b) => b.id === bloque.id);
+  // Las horas sumadas al total salen de lo ya anotado, no de lo que propone la vista; al acortar se quitan primero.
+  const base = (borrador?.bloques || estudio.plan().bloques).find((b) => b.id === bloque.id);
+  const extra = Math.max(0, (base?.extra || 0) - Math.max(0, bloque.horas - cambiado.horas));
+  if (extra) cambiado.extra = extra;
+  else delete cambiado.extra;
   if (!borrador && guardado && ['fecha', 'horas', 'asignatura'].every((c) => cambiado[c] === bloque[c])) {
     abierto = null;
     await estudio.aplicar({ bloques: estudio.plan().bloques.map((b) => (b.id === bloque.id ? cambiado : b)) });
@@ -169,6 +197,11 @@ function hojaPropuesta(p) {
   no.addEventListener('click', () => { borrador = null; pintar(); });
   acciones.append(si, no);
   const lista = crear('div', 'hoja-cuerpo');
+  if (p.modo) {
+    lista.append(selectorModo(p.modo), crear('p', 'nota', p.modo === 'sumar'
+      ? 'Son horas de más: sube el total y los demás días no cambian por ellas.'
+      : 'Cuentan para tu objetivo: se quitan de otros días.'));
+  }
   lista.append(...avisos, ...nodosPropuesta(p), crear('p', 'nota', nota));
   hoja.append(crear('h3', '', 'Así quedaría el plan'), lista, acciones);
   return hoja;
@@ -269,7 +302,7 @@ function crearBloque(x, altoHora) {
   const cuerpo = boton('tramo-boton', '');
   const horas = crear('span', 'tramo-horas', textoHoras(b.horas));
   const signo = marca ? { hecho: '✓ ', parte: '½ ', no: '✕ ' }[marca.estado] : '';
-  const detalle = crear('span', 'tramo-detalle', [TIPOS[b.tipo] || b.tipo, b.nota].filter(Boolean).join(' · '));
+  const detalle = crear('span', 'tramo-detalle', [TIPOS[b.tipo] || b.tipo, b.nota, b.extra && `${textoHoras(b.extra)} sumadas al total`].filter(Boolean).join(' · '));
   cuerpo.append(crear('span', 'titulo', signo + estudio.asignatura(b.asignatura).nombre), horas, detalle);
   cuerpo.addEventListener('click', () => { if (!borrador) { abierto = b.id; error = ''; pintar(); } });
   caja.append(cuerpo);

@@ -68,22 +68,48 @@ export async function importar(datos) {
 export async function marcar(bloque, marca, horas = 0) {
   estado.apuntes = estado.apuntes.filter((x) => x.bloque !== bloque.id);
   if (marca) {
+    const horasHechas = marca === 'hecho' ? bloque.horas : marca === 'parte' ? horas : 0;
     estado.apuntes.push({
       id: `b-${bloque.id}`,
       bloque: bloque.id,
       fecha: bloque.fecha,
       asignatura: bloque.asignatura,
       estado: marca,
-      horas: marca === 'hecho' ? bloque.horas : marca === 'parte' ? horas : 0,
+      horas: horasHechas,
+      // De un bloque con horas extra, primero se cumplen las del plan.
+      sumada: Math.min(bloque.extra || 0, Math.max(0, horasHechas - (bloque.horas - (bloque.extra || 0)))),
     });
   }
   await escribir('apuntes');
 }
 
-export async function apuntarExtra(idAsignatura, horas, fecha) {
-  estado.apuntes.push({ id: crypto.randomUUID(), asignatura: idAsignatura, horas, fecha });
+// alTotal: las horas suben el objetivo y el plan no cambia; si no, cuentan como hechas del plan.
+export async function apuntarExtra(idAsignatura, horas, fecha, alTotal) {
+  estado.apuntes.push({ id: crypto.randomUUID(), asignatura: idAsignatura, horas, fecha, sumada: alTotal ? horas : 0 });
   await escribir('apuntes');
 }
+
+// Horas apuntadas de más que aún no están sumadas al total: [{ apunte, horas }]. Solo de asignaturas adelantadas.
+function sobrantes() {
+  const adelanto = new Map([...resumen()].map(([id, r]) => [id, Math.max(0, -r.desfase)]));
+  return estado.apuntes.map((x) => {
+    const bloque = estado.plan.bloques.find((b) => b.id === x.bloque);
+    const demas = x.horas - (x.sumada || 0) - (x.bloque ? (bloque ? bloque.horas - (bloque.extra || 0) : x.horas) : 0);
+    const horas = Math.min(Math.max(0, demas), adelanto.get(x.asignatura));
+    adelanto.set(x.asignatura, adelanto.get(x.asignatura) - horas);
+    return { apunte: x, horas };
+  }).filter((s) => s.horas > 0);
+}
+
+export const haySobrantes = () => sobrantes().length > 0;
+
+export async function sumarSobrantes() {
+  for (const { apunte, horas } of sobrantes()) apunte.sumada = (apunte.sumada || 0) + horas;
+  await escribir('apuntes');
+}
+
+export const esDescanso = (fecha, franja) => estado.plan.descansos
+  .some((d) => d.fecha === fecha && (!franja || d.franjas.includes(franja)));
 
 export async function borrarApunte(id) {
   estado.apuntes = estado.apuntes.filter((x) => x.id !== id);
@@ -115,6 +141,9 @@ export const cambiarAsignatura = (id, campos) => aplicar({
 });
 
 // --- Propuestas ---
+
+// Los bloques de un borrador con sus horas de más sumadas al total, o null si no añade ninguna.
+export const sumarAlTotal = (bloques) => calculo.sumarAlTotal(estado.plan, bloques, estado.apuntes, hoyISO());
 
 // Resultado de reajustar un plan (el actual o un borrador): añade "cambios" y el plan completo.
 export function reajustar(borrador = estado.plan, fijos, diasFijos) {
