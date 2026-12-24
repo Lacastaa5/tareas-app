@@ -23,7 +23,7 @@ Para verlo todo junto: abrir `muestra.html` (en local, `http://localhost:8080/mu
 | Botón enlace | Acción discreta junto a un título | `.boton.enlace` |
 | Botón redondo | Volver y otros botones de un solo signo | `.boton.redondo` con `aria-label` |
 | Botón icono | Borrar u otra acción pequeña dentro de una tarjeta | `.boton-icono` con `aria-label` |
-| Acciones | Varios botones en fila | `div.acciones` |
+| Acciones | Varios botones en fila | `div.acciones`; `pegada` las deja abajo a la vista |
 | Etiqueta | Dato corto en píldora | `span.etiqueta`; variantes `propia`, `hora`, `atrasada`, `nueva` |
 | Lista | Tarjetas en una columna | `ul.lista` con `li.tarjeta` |
 | Mosaico | Dos columnas de alturas distintas (se lee de arriba abajo) | `ul.mosaico` con `li.tarjeta` |
@@ -51,6 +51,8 @@ Para verlo todo junto: abrir `muestra.html` (en local, `http://localhost:8080/mu
 | Contador | − número + | `div.contador` con dos `.boton-icono` y un `input` |
 | Cronograma | Las 24 horas de un día | `div.cronograma` con `.hora-linea`, `.tramo` (+ `materia asig-N`, `examen`, `evento`, `descanso`, `marcado`) y `.ahora`; la posición son variables CSS puestas desde JS (`js/dia.js`) |
 | Tirador | Borde que se arrastra para alargar o acortar un tramo | `button.tirador` dentro de `.tramo` |
+| Casilla en un tramo | Marcar cumplido | `input.casilla` dentro de `.tramo`, antes del `.asa` |
+| Asa | Mueve un tramo entero arrastrándolo | `button.asa` dentro de `.tramo` |
 | Hoja | Opciones pegadas abajo sin tapar lo de detrás | `div.hoja` con `.hoja-cuerpo` y `.acciones` |
 | Cambios | Lista de lo que cambiaría | `ul.cambios` |
 | Desplegable | Tarjeta que se abre al tocar su título | `details.desplegable` con `summary` |

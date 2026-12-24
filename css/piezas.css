@@ -464,7 +464,27 @@ a.nota { display: inline-block; margin: 0; }
   touch-action: none;
 }
 .tirador::before { content: ""; width: var(--tam-circulo); height: var(--grosor-marca); border-radius: var(--radio-pildora); background: var(--asig); }
+.asa {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: var(--tam-boton-redondo);
+  height: var(--tam-boton-redondo);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--asig);
+  font-size: var(--tam-l);
+  cursor: grab;
+  touch-action: none;
+}
+/* Casilla de cumplido, en la esquina; si está, el asa se aparta. */
+.tramo > .casilla { position: absolute; inset: var(--esp-2) var(--esp-2) auto auto; }
+.tramo > .casilla ~ .asa { right: calc(var(--tam-casilla) + var(--esp-3)); }
 .ahora { position: absolute; inset: calc(var(--desde) * var(--alto-hora)) 0 auto var(--ancho-horas); border-top: var(--grosor-foco) solid var(--peligro); pointer-events: none; }
+
+/* Acciones que se quedan a la vista al desplazar. */
+.acciones.pegada { position: sticky; bottom: 0; z-index: 2; justify-content: center; pointer-events: none; }
+.acciones.pegada > * { pointer-events: auto; }
 
 /* Hoja: se queda pegada abajo mientras se mira lo de detrás. */
 .hoja {

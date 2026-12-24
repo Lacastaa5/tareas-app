@@ -1,12 +1,13 @@
 // El día entero por horas, en el panel a pantalla completa. Los bloques de estudio se alargan o acortan
 // arrastrando su borde de abajo; al soltar se recalcula el resto del plan y se enseña antes de aplicarlo.
-// El plan solo dice mañana o tarde: las horas de reloj de los bloques son orientativas y no se guardan.
+// Con el asa de arriba se cambian de hora: eso se guarda al momento (campo "inicio"), porque no cambia el reparto.
+// Un bloque sin "inicio" solo dice mañana o tarde y se dibuja a una hora orientativa.
 
 import * as tareas from './tareas.js';
 import * as estudio from './estudio.js';
 import { mezclar } from './calendario.js';
 import { crearFila, atenderTareas } from './inicio.js';
-import { nodosPropuesta, nodosMarcar, textoHoras, FRANJAS, TIPOS } from './plan.js';
+import { nodosPropuesta, nodosMarcar, textoHoras, TIPOS } from './plan.js';
 import { ordenarBloques, antesDelExamen, diaExamen, redondear, MINIMO } from './reajuste.js';
 import { mostrarDialogo } from './dialogo.js';
 import { crear, boton, textoDiaLargo, mayuscula } from './formato.js';
@@ -15,10 +16,12 @@ const dialogo = document.getElementById('dialogo');
 const INICIO = { M: 8, T: 16, N: 20 };
 const PRIMERA_HORA = 8;
 const MAX_BLOQUE = 12;
+const TARDE_DESDE = 15;
 
 let dia = null; // el que se está viendo; null = cerrado
 let borrador = null; // { bloques, fijos: Set, diasFijos: Set } con lo que se está cambiando sin aplicar
 let abierto = null; // id del bloque con las opciones abiertas, 'nuevo' o null
+let error = ''; // por qué no se ha podido hacer el último movimiento; sale en las opciones del bloque
 let alCambiar = () => {};
 let turno = 0;
 
@@ -46,14 +49,19 @@ function eventosDelDia(cosas) {
   ];
 }
 
-// Sitúa los bloques de estudio en su franja, uno tras otro y esquivando los eventos.
+// Sitúa los bloques: los que tienen hora, en ella; los demás en su franja, uno tras otro y esquivando lo ya puesto.
 function situar(bloques, eventos) {
   let libre = 0;
-  return ordenarBloques(bloques).map((b) => {
+  const conHora = bloques.filter((b) => b.inicio).map((b) => {
+    const desde = Math.min(aHoras(b.inicio), 24 - b.horas);
+    return { bloque: b, desde, hasta: desde + b.horas };
+  });
+  const ocupado = [...eventos, ...conHora].sort((x, y) => x.desde - y.desde);
+  const sinHora = ordenarBloques(bloques.filter((b) => !b.inicio)).map((b) => {
     const finExamen = Math.max(0, ...eventos.filter((e) => e.clase === 'examen').map((e) => e.hasta));
     const base = Math.max(libre, b.franja === 'N' && finExamen ? finExamen + 0.5 : INICIO[b.franja]);
     let desde = base;
-    for (const e of [...eventos].sort((x, y) => x.desde - y.desde)) {
+    for (const e of ocupado) {
       if (desde < e.hasta && desde + b.horas > e.desde) desde = e.hasta;
     }
     // Una mañana que acabaría en la tarde, o algo que no cabe en el día, se queda en su sitio.
@@ -61,6 +69,27 @@ function situar(bloques, eventos) {
     libre = desde + b.horas;
     return { bloque: b, desde, hasta: libre };
   });
+  return [...conHora, ...sinHora];
+}
+
+// Franja que corresponde a una hora. En un día de examen, antes de él cuenta como mañana y después como tarde.
+function franjaDe(fecha, desde) {
+  const examenes = estudio.plan().asignaturas.filter((a) => diaExamen(a) === fecha);
+  if (examenes.length) return examenes.some((a) => desde >= aHoras(a.examen_inicio.slice(11))) ? 'T' : 'M';
+  return desde < TARDE_DESDE ? 'M' : 'T';
+}
+
+// Motivo por el que un bloque no puede ir ahí, o '' si puede.
+function problema(b) {
+  if (b.inicio) {
+    const desde = aHoras(b.inicio);
+    if (desde + b.horas > 24) return 'Con esas horas pasaría de medianoche.';
+    const choca = estudio.plan().asignaturas.find((a) => diaExamen(a) === b.fecha
+      && desde < aHoras(a.examen_fin.slice(11)) && desde + b.horas > aHoras(a.examen_inicio.slice(11)));
+    if (choca) return `A esa hora tienes el examen de ${choca.nombre}.`;
+  }
+  return antesDelExamen(estudio.asignatura(b.asignatura), b.fecha, b.franja) ? ''
+    : 'Ese momento es después del examen de esa asignatura.';
 }
 
 // Reparte en columnas lo que coincide a la misma hora.
@@ -94,16 +123,32 @@ const propuesta = () => borrador
   && estudio.reajustar({ ...estudio.plan(), bloques: borrador.bloques }, borrador.fijos, borrador.diasFijos);
 
 // Anota un cambio (bloque con sus campos nuevos; horas 0 = quitarlo) y vuelve a calcular.
-function cambiar(bloque, campos) {
+async function cambiar(bloque, campos) {
+  const cambiado = { ...bloque, ...campos };
+  error = cambiado.horas > 0 ? problema(cambiado) : '';
+  if (error) {
+    abierto = bloque.id;
+    return pintar();
+  }
+  // Solo cambia de hora dentro del día: el reparto sigue igual y se guarda sin preguntar.
+  const guardado = estudio.plan().bloques.some((b) => b.id === bloque.id);
+  if (!borrador && guardado && ['fecha', 'horas', 'asignatura'].every((c) => cambiado[c] === bloque[c])) {
+    abierto = null;
+    await estudio.aplicar({ bloques: estudio.plan().bloques.map((b) => (b.id === bloque.id ? cambiado : b)) });
+    return alCambiar();
+  }
   borrador ??= { bloques: estudio.plan().bloques, fijos: new Set(), diasFijos: new Set() };
-  const nuevo = { ...bloque, ...campos };
-  borrador.bloques = [...borrador.bloques.filter((b) => b.id !== bloque.id), ...(nuevo.horas > 0 ? [nuevo] : [])];
+  borrador.bloques = [...borrador.bloques.filter((b) => b.id !== bloque.id), ...(cambiado.horas > 0 ? [cambiado] : [])];
   borrador.fijos.add(bloque.id);
-  borrador.diasFijos.add(nuevo.fecha);
+  borrador.diasFijos.add(cambiado.fecha);
   if (bloque.fecha) borrador.diasFijos.add(bloque.fecha);
   abierto = null;
-  pintar();
+  return pintar();
 }
+
+// También cuenta un cambio solo de hora, que no sale en la lista de cambios.
+const hayCambios = (p) => p.cambios.length > 0
+  || JSON.stringify(p.bloques) !== JSON.stringify(ordenarBloques(estudio.plan().bloques));
 
 function hojaPropuesta(p) {
   const hoja = crear('div', 'hoja');
@@ -118,7 +163,7 @@ function hojaPropuesta(p) {
     : `El plan queda con ${textoHoras(Math.abs(diferencia))} ${diferencia > 0 ? 'más' : 'menos'} en total.`;
   const acciones = crear('div', 'acciones');
   const si = boton('boton principal', 'Aplicar');
-  si.disabled = !p.cambios.length;
+  si.disabled = !hayCambios(p);
   si.addEventListener('click', aplicarBorrador);
   const no = boton('boton', 'Descartar');
   no.addEventListener('click', () => { borrador = null; pintar(); });
@@ -137,7 +182,8 @@ async function aplicarBorrador() {
 }
 
 // Opciones de un bloque: marcarlo, moverlo, cambiarle horas o asignatura y borrarlo. También sirve para uno nuevo.
-function hojaBloque(b) {
+// hora: la que se ve ahora en el reloj.
+function hojaBloque(b, hora) {
   const hoja = crear('div', 'hoja');
   const nuevo = !b.id;
   const cuerpo = crear('div', 'hoja-cuerpo');
@@ -155,19 +201,21 @@ function hojaBloque(b) {
     const asignatura = campo('Asignatura', lista(estudio.plan().asignaturas.map((a) => [a.id, a.nombre]), b.asignatura));
     const horas = campo('Horas', Object.assign(crear('input'), { type: 'number', min: MINIMO, max: MAX_BLOQUE, step: 0.5, required: true, value: b.horas }));
     const fecha = campo('Día', Object.assign(crear('input'), { type: 'date', min: hoy, required: true, value: b.fecha < hoy ? hoy : b.fecha }));
-    const franja = campo('Franja', lista(Object.entries(FRANJAS).map(([v, t]) => [v, mayuscula(t)]), b.franja));
-    const error = crear('p', 'aviso');
-    error.setAttribute('role', 'alert');
+    const inicio = campo('Empieza a las', Object.assign(crear('input'), { type: 'time', required: true, value: hora }));
+    const aviso = crear('p', 'aviso', error);
+    aviso.setAttribute('role', 'alert');
     const guardar = crear('button', 'boton principal', nuevo ? 'Añadir' : 'Cambiar');
-    form.append(error, guardar);
+    form.append(aviso, guardar);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!antesDelExamen(estudio.asignatura(asignatura.value), fecha.value, franja.value)) {
-        error.textContent = 'Ese momento es después del examen de esa asignatura.';
-        return;
+      const campos = { asignatura: asignatura.value, horas: redondear(Number(horas.value)), fecha: fecha.value };
+      // Si no se toca la hora, el bloque sigue sin hora fija.
+      if (nuevo || inicio.value !== hora) {
+        campos.inicio = inicio.value;
+        campos.franja = franjaDe(fecha.value, aHoras(inicio.value));
       }
-      cambiar(nuevo ? { ...b, id: crypto.randomUUID() } : b,
-        { asignatura: asignatura.value, horas: redondear(Number(horas.value)), fecha: fecha.value, franja: franja.value });
+      aviso.textContent = problema({ ...b, ...campos });
+      if (!aviso.textContent) cambiar(nuevo ? { ...b, id: crypto.randomUUID() } : b, campos);
     });
     if (!nuevo) {
       const borrar = boton('boton', 'Quitar bloque');
@@ -186,6 +234,34 @@ function hojaBloque(b) {
 
 // --- Bloque de estudio en el reloj ---
 
+const BORDE = 70; // píxeles junto al borde de la pantalla en los que se desplaza sola al arrastrar
+
+// Arrastre vertical desde "asa". alMover recibe las horas desplazadas; alAcabar, si se ha soltado bien.
+function arrastrar(asa, caja, altoHora, alMover, alAcabar) {
+  asa.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    asa.setPointerCapture(e.pointerId);
+    const alto = altoHora();
+    const y0 = e.clientY + dialogo.scrollTop;
+    caja.classList.add('arrastrando');
+    const mover = (ev) => {
+      if (ev.clientY > dialogo.clientHeight - BORDE) dialogo.scrollTop += 10;
+      else if (ev.clientY < BORDE) dialogo.scrollTop -= 10;
+      alMover((ev.clientY + dialogo.scrollTop - y0) / alto);
+    };
+    const fin = (ev) => {
+      asa.removeEventListener('pointermove', mover);
+      asa.removeEventListener('pointerup', fin);
+      asa.removeEventListener('pointercancel', fin);
+      caja.classList.remove('arrastrando');
+      alAcabar(ev.type === 'pointerup');
+    };
+    asa.addEventListener('pointermove', mover);
+    asa.addEventListener('pointerup', fin);
+    asa.addEventListener('pointercancel', fin);
+  });
+}
+
 function crearBloque(x, altoHora) {
   const b = x.bloque;
   const marca = estudio.apunteDe(b);
@@ -195,8 +271,20 @@ function crearBloque(x, altoHora) {
   const signo = marca ? { hecho: '✓ ', parte: '½ ', no: '✕ ' }[marca.estado] : '';
   const detalle = crear('span', 'tramo-detalle', [TIPOS[b.tipo] || b.tipo, b.nota].filter(Boolean).join(' · '));
   cuerpo.append(crear('span', 'titulo', signo + estudio.asignatura(b.asignatura).nombre), horas, detalle);
-  cuerpo.addEventListener('click', () => { if (!borrador) { abierto = b.id; pintar(); } });
+  cuerpo.addEventListener('click', () => { if (!borrador) { abierto = b.id; error = ''; pintar(); } });
   caja.append(cuerpo);
+  // Casilla de cumplido (hoy y días pasados): suma o quita las horas del bloque en las hechas.
+  if (b.fecha <= tareas.hoyISO()) {
+    const casilla = crear('input', 'casilla');
+    casilla.type = 'checkbox';
+    casilla.checked = marca?.estado === 'hecho';
+    casilla.setAttribute('aria-label', `Cumplido: ${estudio.asignatura(b.asignatura).nombre}, ${textoHoras(b.horas)}`);
+    casilla.addEventListener('change', async () => {
+      await estudio.marcar(b, casilla.checked ? 'hecho' : null);
+      await alCambiar();
+    });
+    caja.append(casilla);
+  }
   if (marca || b.fecha < tareas.hoyISO()) return caja;
 
   const tirador = boton('tirador', '', `Horas de ${estudio.asignatura(b.asignatura).nombre}`);
@@ -215,25 +303,7 @@ function crearBloque(x, altoHora) {
   poner(b.horas);
   const soltar = () => { if (valor !== b.horas) cambiar(b, { horas: valor }); };
 
-  tirador.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    tirador.setPointerCapture(e.pointerId);
-    const alto = altoHora();
-    const y0 = e.clientY + dialogo.scrollTop;
-    caja.classList.add('arrastrando');
-    const mover = (ev) => poner(b.horas + (ev.clientY + dialogo.scrollTop - y0) / alto);
-    const fin = (ev) => {
-      tirador.removeEventListener('pointermove', mover);
-      tirador.removeEventListener('pointerup', fin);
-      tirador.removeEventListener('pointercancel', fin);
-      caja.classList.remove('arrastrando');
-      if (ev.type === 'pointercancel') poner(b.horas);
-      else soltar();
-    };
-    tirador.addEventListener('pointermove', mover);
-    tirador.addEventListener('pointerup', fin);
-    tirador.addEventListener('pointercancel', fin);
-  });
+  arrastrar(tirador, caja, altoHora, (h) => poner(b.horas + h), (bien) => (bien ? soltar() : poner(b.horas)));
   tirador.addEventListener('keydown', (e) => {
     const paso = { ArrowDown: 0.5, ArrowRight: 0.5, ArrowUp: -0.5, ArrowLeft: -0.5 }[e.key];
     if (!paso) return;
@@ -242,13 +312,38 @@ function crearBloque(x, altoHora) {
     poner(valor + paso < MINIMO && paso < 0 ? 0 : valor + paso);
     soltar();
   });
-  caja.append(tirador);
+
+  // Asa de arriba: cambia la hora de inicio, de media en media hora.
+  const asa = boton('asa', '↕', `Mover ${estudio.asignatura(b.asignatura).nombre}. Empieza a las ${aReloj(x.desde)}`);
+  let desde = x.desde;
+  const situarEn = (h) => {
+    desde = Math.min(24 - b.horas, Math.max(0, redondear(h)));
+    caja.style.setProperty('--desde', desde);
+    horas.textContent = `${aReloj(desde)}–${aReloj(desde + b.horas)}`;
+  };
+  const dejar = () => {
+    if (desde !== x.desde) return cambiar(b, { inicio: aReloj(desde), franja: franjaDe(b.fecha, desde) });
+    horas.textContent = textoHoras(b.horas);
+    return undefined;
+  };
+  arrastrar(asa, caja, altoHora, (h) => situarEn(x.desde + h), (bien) => {
+    if (!bien) situarEn(x.desde);
+    dejar();
+  });
+  asa.addEventListener('keydown', (e) => {
+    const paso = { ArrowDown: 0.5, ArrowUp: -0.5 }[e.key];
+    if (!paso) return;
+    e.preventDefault();
+    situarEn(x.desde + paso);
+    dejar();
+  });
+  caja.append(tirador, asa);
   return caja;
 }
 
 // --- Pintar ---
 
-function crearCronograma(cosas, bloques) {
+function crearCronograma(eventos, situados, bloques) {
   const cronograma = crear('div', 'cronograma');
   const altoHora = () => cronograma.offsetHeight / 24;
   for (let h = 0; h < 24; h++) {
@@ -256,8 +351,6 @@ function crearCronograma(cosas, bloques) {
     linea.style.setProperty('--desde', h);
     cronograma.append(linea);
   }
-  const eventos = eventosDelDia(cosas);
-  const situados = situar(bloques, eventos);
   const descanso = estudio.hay() && estudio.plan().descansos.find((d) => d.fecha === dia);
   if (descanso) {
     for (const f of descanso.franjas) {
@@ -286,6 +379,14 @@ function crearCronograma(cosas, bloques) {
   return cronograma;
 }
 
+// Hora que se ofrece para un bloque nuevo: el primer hueco de 2 h desde las 9:00 (o desde ahora, si es hoy).
+function horaLibre(ocupado) {
+  let h = 9;
+  if (dia === tareas.hoyISO()) h = Math.max(h, Math.ceil(aHoras(new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Madrid' })) * 2) / 2);
+  for (const x of [...ocupado].sort((a, b) => a.desde - b.desde)) if (h < x.hasta && h + 2 > x.desde) h = x.hasta;
+  return aReloj(Math.min(h, 22));
+}
+
 async function pintar(alInicio = false) {
   const mio = ++turno;
   const cosas = mezclar(dia, await tareas.delDia(dia));
@@ -304,7 +405,7 @@ async function pintar(alInicio = false) {
   cerrar.addEventListener('click', () => dialogo.close());
   arriba.append(antes, crear('h2', '', mayuscula(textoDiaLargo(dia))), despues, cerrar);
   const nodos = [arriba];
-  if (horas) nodos.push(crear('p', 'nota', `${textoHoras(horas)} de estudio. Arrastra el borde de abajo de un bloque para cambiar sus horas; tócalo para más opciones. El reloj es orientativo.`));
+  if (horas) nodos.push(crear('p', 'nota', `${textoHoras(horas)} de estudio. Arrastra ↕ para cambiar un bloque de hora y su borde de abajo para darle más o menos horas; tócalo para más opciones.${dia <= hoy ? ' Marca la casilla cuando lo cumplas.' : ''}`));
 
   // Arriba, lo que no tiene hora (o viene de otro día); lo demás está en el reloj.
   const sinHora = cosas.filter((t) => !t.hora || t.fecha !== dia);
@@ -313,20 +414,23 @@ async function pintar(alInicio = false) {
     ul.append(...sinHora.map((t) => crearFila(t, hoy)));
     nodos.push(ul);
   }
-  if (estudio.hay() && dia >= hoy && !borrador) {
-    const nuevo = boton('boton suave', '＋ Añadir estudio');
-    nuevo.addEventListener('click', () => { abierto = 'nuevo'; pintar(); });
-    nodos.push(nuevo);
-  }
-  const cronograma = crearCronograma(cosas, bloques);
+  const eventos = eventosDelDia(cosas);
+  const situados = situar(bloques, eventos);
+  const cronograma = crearCronograma(eventos, situados, bloques);
   nodos.push(cronograma);
   if (p) nodos.push(hojaPropuesta(p));
   else if (abierto === 'nuevo') {
     const libre = estudio.plan().asignaturas.find((a) => antesDelExamen(a, dia, 'M')) || estudio.plan().asignaturas[0];
-    nodos.push(hojaBloque({ asignatura: libre.id, horas: 2, fecha: dia, franja: 'M', tipo: 'estudio' }));
+    nodos.push(hojaBloque({ asignatura: libre.id, horas: 2, fecha: dia, franja: 'M', tipo: 'estudio' }, horaLibre([...eventos, ...situados])));
   } else if (abierto) {
-    const b = bloques.find((x) => x.id === abierto);
-    if (b) nodos.push(hojaBloque(b));
+    const x = situados.find((s) => s.bloque.id === abierto);
+    if (x) nodos.push(hojaBloque(x.bloque, aReloj(x.desde)));
+  } else if (estudio.hay() && dia >= hoy) {
+    const fila = crear('div', 'acciones pegada');
+    const nuevo = boton('boton principal', '＋ Añadir estudio');
+    nuevo.addEventListener('click', () => { abierto = 'nuevo'; error = ''; pintar(); });
+    fila.append(nuevo);
+    nodos.push(fila);
   }
 
   // Lo de encima del reloj puede cambiar de alto: se guarda la posición respecto al reloj.
@@ -361,8 +465,7 @@ export function iniciarDia(repintar) {
     dia = null;
     abierto = null;
     if (!borrador) return;
-    const cambios = propuesta().cambios.length;
-    if (cambios && confirm('¿Aplicar los cambios del plan antes de salir?')) await aplicarBorrador();
+    if (hayCambios(propuesta()) && confirm('¿Aplicar los cambios del plan antes de salir?')) await aplicarBorrador();
     borrador = null;
   });
 }
