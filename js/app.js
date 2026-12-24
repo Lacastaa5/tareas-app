@@ -160,10 +160,23 @@ function iniciarMenu() {
   cambiarVista(PESTANAS[0].vista);
 }
 
+// Versión instalada, en Ajustes (es el nombre de la caché del service worker).
+async function mostrarVersion() {
+  const claves = 'caches' in window ? await caches.keys() : [];
+  document.getElementById('version').textContent = `Versión de la app: ${claves.map((c) => c.replace('tareas-', '')).join(', ') || 'sin instalar'}`;
+}
+
 function registrarServiceWorker() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => console.error('Service worker:', err));
-  }
+  mostrarVersion();
+  if (!('serviceWorker' in navigator)) return;
+  // Al llegar una versión nueva se recarga sola, salvo que se esté escribiendo o con un panel abierto.
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const ocupado = document.querySelector('dialog[open], :popover-open') || document.activeElement?.matches('input, select, textarea');
+    if (habia && !ocupado) location.reload();
+    else mostrarVersion();
+  });
+  navigator.serviceWorker.register('./sw.js').catch((err) => console.error('Service worker:', err));
 }
 
 mostrarFecha();

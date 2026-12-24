@@ -314,7 +314,7 @@ function crearBloque(x, altoHora) {
   });
 
   // Asa de arriba: cambia la hora de inicio, de media en media hora.
-  const asa = boton('asa', '↕', `Mover ${estudio.asignatura(b.asignatura).nombre}. Empieza a las ${aReloj(x.desde)}`);
+  const asa = boton('asa', '↕\uFE0E', `Mover ${estudio.asignatura(b.asignatura).nombre}. Empieza a las ${aReloj(x.desde)}`);
   let desde = x.desde;
   const situarEn = (h) => {
     desde = Math.min(24 - b.horas, Math.max(0, redondear(h)));

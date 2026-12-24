@@ -466,14 +466,16 @@ a.nota { display: inline-block; margin: 0; }
 .tirador::before { content: ""; width: var(--tam-circulo); height: var(--grosor-marca); border-radius: var(--radio-pildora); background: var(--asig); }
 .asa {
   position: absolute;
-  inset: 0 0 auto auto;
-  width: var(--tam-boton-redondo);
-  height: var(--tam-boton-redondo);
+  inset: var(--esp-1) var(--esp-1) auto auto;
+  width: var(--tam-circulo);
+  height: var(--tam-circulo);
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: var(--radio-pildora);
+  background: var(--tarjeta);
   color: var(--asig);
   font-size: var(--tam-l);
+  font-weight: var(--peso-fuerte);
   cursor: grab;
   touch-action: none;
 }

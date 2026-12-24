@@ -2,7 +2,7 @@
 // Al cambiar cualquier archivo de la lista, sube VERSION para que el móvil descargue lo nuevo.
 // Solo toca peticiones del propio sitio: las de api.github.com (datos privados) nunca se guardan aquí.
 
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = `tareas-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -37,7 +37,9 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' = siempre de la red. Pages deja reutilizar archivos 10 min y se colaban viejos en la versión nueva.
+  const nuevos = ARCHIVOS.map((ruta) => new Request(ruta, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(nuevos)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
